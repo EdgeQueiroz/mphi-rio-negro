@@ -13083,6 +13083,37 @@
         "collected_at": "2026-11-29T10:30:12+00:00"
       },
       "snapshot_id": "2175f8cc0a8d5ecb5d8ac50bc3264389552b5475b454c74975419c8076b6c2eb"
+    },
+    {
+      "timestamp": "2026-11-29T16:18:07+00:00",
+      "source": "NOAA Aviation Weather Center · METAR",
+      "location": {
+        "name": "Manaus",
+        "state": "AM",
+        "country": "BR",
+        "timezone": "America/Manaus",
+        "station_id": "SBEG",
+        "station_name": "Eduardo Gomes",
+        "latitude": -3.039,
+        "longitude": -60.05
+      },
+      "current": {
+        "data_type": "station_observation",
+        "observed_at": "2026-11-29T16:12:00+00:00",
+        "temperature_c": 25.0,
+        "dewpoint_c": 25.0,
+        "feels_like_c": null,
+        "humidity_pct": 100,
+        "humidity_method": "Magnus, a partir do ponto de orvalho",
+        "condition": "Trovoadas",
+        "wind_kmh": 3.7,
+        "wind_direction": "variável",
+        "pressure_hpa": 1013.0,
+        "precipitation_accumulated_mm": null,
+        "raw_metar": "SPECI SBEG 291612Z VRB02KT 2000 TSRA BKN003 BKN025 FEW030CB BKN060 25/25 Q1013 RERA",
+        "collected_at": "2026-11-29T16:18:07+00:00"
+      },
+      "snapshot_id": "75ca0f4d87bf2077c18c692991bca40c3ffa1dbb9a5d00305b5513eb55f837bf"
     }
   ]
 }
