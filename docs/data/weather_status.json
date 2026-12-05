@@ -1,11 +1,11 @@
 {
   "schema": "mphi-weather-v1",
   "source": "MET Norway · Locationforecast",
-  "checked_at": "2026-12-05T16:17:16+00:00",
+  "checked_at": "2026-12-05T22:23:18+00:00",
   "state": "ok",
   "errors": {},
   "stale_after_hours": 12,
   "expected_interval_hours": 6,
-  "provider_last_modified": "Sat, 05 Dec 2026 16:05:15 GMT",
-  "provider_expires_at": "2026-12-05T16:36:14+00:00"
+  "provider_last_modified": "Sat, 05 Dec 2026 22:04:07 GMT",
+  "provider_expires_at": "2026-12-05T22:34:57+00:00"
 }
