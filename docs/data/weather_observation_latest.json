@@ -13,7 +13,7 @@
   },
   "current": {
     "data_type": "station_observation",
-    "observed_at": "2026-12-05T10:00:00+00:00",
+    "observed_at": "2026-12-05T11:00:00+00:00",
     "temperature_c": 25.0,
     "dewpoint_c": 24.0,
     "feels_like_c": null,
@@ -22,10 +22,10 @@
     "condition": "Nublado",
     "wind_kmh": 3.7,
     "wind_direction": "variável",
-    "pressure_hpa": 1010.0,
+    "pressure_hpa": 1011.0,
     "precipitation_accumulated_mm": null,
-    "raw_metar": "METAR SBMN 051000Z VRB02KT 5000 BR BKN003 25/24 Q1010",
-    "collected_at": "2026-12-05T10:48:45+00:00"
+    "raw_metar": "METAR SBMN 051100Z VRB02KT 2500 BR BKN004 25/24 Q1011",
+    "collected_at": "2026-12-05T11:10:10+00:00"
   },
-  "updated_at": "2026-12-05T10:48:45+00:00"
+  "updated_at": "2026-12-05T11:10:10+00:00"
 }
