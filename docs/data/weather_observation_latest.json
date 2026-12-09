@@ -13,19 +13,19 @@
   },
   "current": {
     "data_type": "station_observation",
-    "observed_at": "2026-12-09T06:00:00+00:00",
-    "temperature_c": 25.0,
-    "dewpoint_c": 24.0,
+    "observed_at": "2026-12-09T12:00:00+00:00",
+    "temperature_c": 27.0,
+    "dewpoint_c": 25.0,
     "feels_like_c": null,
-    "humidity_pct": 94,
+    "humidity_pct": 89,
     "humidity_method": "Magnus, a partir do ponto de orvalho",
-    "condition": null,
-    "wind_kmh": 7.4,
-    "wind_direction": "N",
-    "pressure_hpa": 1009.0,
+    "condition": "Nublado",
+    "wind_kmh": 3.7,
+    "wind_direction": "variável",
+    "pressure_hpa": 1013.0,
     "precipitation_accumulated_mm": null,
-    "raw_metar": "METAR SBMN 090600Z 02004KT CAVOK 25/24 Q1009",
-    "collected_at": "2026-12-09T06:08:21+00:00"
+    "raw_metar": "METAR SBMN 091200Z VRB02KT 9999 SCT006 BKN100 27/25 Q1013",
+    "collected_at": "2026-12-09T12:51:28+00:00"
   },
-  "updated_at": "2026-12-09T06:08:21+00:00"
+  "updated_at": "2026-12-09T12:51:28+00:00"
 }
