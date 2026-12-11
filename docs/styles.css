@@ -670,3 +670,125 @@ footer{color:#55758b}
 .daily-readings th:first-child {text-align:left}
 .daily-readings thead {color:#365a72;font-size:.85rem}
 .daily-readings tbody th {font-weight:500}
+
+/* Painel da estação de Manaus */
+:root {
+  --ink: #12394b;
+  --water: #126781;
+  --rule: #c6dce4;
+  --sheet: #fff;
+  --display: Georgia, "Times New Roman", serif;
+}
+body { background: #eff7fa; color: var(--ink); }
+main, footer, .site-header { width: min(1240px, 100%); margin-inline: auto; padding-inline: clamp(16px, 4vw, 56px); }
+.site-header { background: transparent; padding-block: 17px; gap: 20px; border-bottom: 1px solid var(--rule); }
+.brand { color: var(--ink); font-size: 22px; letter-spacing: .035em; line-height: 1; }
+.brand small { font-size: 11px; letter-spacing: .012em; text-transform: none; color: #456475; margin-top: 5px; }
+.brand-mark { background: #10465d; border: 0; border-radius: 50%; width: 44px; height: 44px; color: #fff; }
+.site-header nav { gap: clamp(10px, 2vw, 29px); }
+.site-header nav a { display: flex; align-items: center; font-size: 13px; min-height: 44px; color: var(--ink); }
+.station-overview {
+  display: grid; grid-template-columns: 1fr 1.08fr; overflow: hidden;
+  border: 1px solid var(--rule); border-radius: 22px 22px 0 0;
+  margin: 24px 0 0; background: var(--sheet);
+}
+.station-reading { min-width: 0; padding: clamp(24px, 3.5vw, 48px); }
+.station-location { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; color: var(--water); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+.station-location::before { content: ""; width: 22px; border-top: 2px solid; }
+.station-reading h1 { font: normal clamp(46px, 5.7vw, 76px)/1.04 var(--display); letter-spacing: -.055em; margin: 0 0 22px; }
+.gauge-label { line-height: 1.45; font-family: inherit; font-size: 14px; font-weight: 600; letter-spacing: 0; color: #406170; }
+.gauge-number { font-family: inherit; font-size: clamp(72px, 7.6vw, 108px); font-weight: 520; line-height: 1.04; letter-spacing: -.075em; font-variant-numeric: tabular-nums; }
+.gauge-number small { margin-left: .18em; font-size: .35em; letter-spacing: -.03em; color: #527780; }
+.gauge-change { display: flex; gap: 12px; align-items: baseline; margin-top: 12px; }
+.gauge-change strong { padding: 3px 9px; border-radius: 5px; background: #d8eef0; color: #075769; font-size: 18px; }
+.gauge-change span { font-size: 14px; font-weight: 650; color: #35596a; }
+.gauge-period, .gauge-source, .station-source { font-size: 13px; color: #446573; }
+.gauge-period { margin: 5px 0 0; }
+.gauge-source { margin: 16px 0 0; }
+.station-source { display: inline-flex; gap: 6px; font-weight: 600; padding-block: 7px; color: var(--water); }
+.station-landscape { position: relative; min-width: 0; margin: 0; display: flex; align-items: flex-end; background: #184754; }
+.landscape-media { position: absolute; inset: 0; background: url("assets/river-opening.jpg") center/cover; }
+.landscape-media video { width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.river-playing .landscape-media video { opacity: 1; }
+.station-landscape .river-caption { position: relative; width: 100%; padding: 24px 20px 15px; margin: 0; background: linear-gradient(transparent, #052334e8); color: #fff; font-size: 11px; flex-wrap: wrap; gap: 6px; }
+.station-landscape .river-caption a { color: #fff; text-decoration: underline; }
+.station-landscape .river-caption button { color: white; background: #102e3be8; border: 1px solid #a4bbc2; font-size: 12px; padding: 7px 12px; min-height: 38px; }
+.station-signal { box-shadow: none; display: grid; grid-template-columns: auto minmax(120px, .7fr) minmax(190px, 1.5fr) auto; gap: clamp(14px, 2.5vw, 35px); align-items: center; border: 0; border-radius: 0 0 22px 22px; color: #fff; background: #103e51; padding: 18px clamp(22px, 3.5vw, 48px); }
+.station-signal h2 { font-size: 16px; color: white; letter-spacing: -.015em; margin: 0 0 8px; }
+.station-signal .score-number { margin: 0 0 7px; gap: 5px; color: #fff; }
+.station-signal .score-number span { font-size: 30px; }
+.station-signal .score-number small { color: #c5dee9; font-size: 14px; }
+.station-signal .score-meter { margin: 0; gap: 3px; }
+.station-signal .score-meter i { background: #547584; }
+.station-signal .score-meter i.active { background: #9bdde2; }
+.station-signal[data-status="ATENÇÃO"] .score-meter i.active { background: #f1bf75; }
+.station-signal[data-status="ALTO"] .score-meter i.active { background: #f39489; }
+.station-signal > p, .station-signal > a { grid-column: auto; margin: 0; color: #ecf7fb; font-size: 13px; }
+.station-signal > a { text-decoration: underline; text-underline-offset: 4px; }
+.update-strip { margin-block: 14px 24px; }
+.panel, .historic-records, .forecast-focus { border-radius: 16px; box-shadow: none; background: var(--sheet); border-color: var(--rule); }
+.panel { --space: clamp(18px, 2.9vw, 36px); }
+.panel .panel-head h2, .historic-heading h2, .method-summary h2 { font: normal clamp(26px, 2.7vw, 38px)/1.13 var(--display); letter-spacing: -.045em; color: var(--ink); }
+.historic-records { padding: clamp(20px, 2.7vw, 34px); }
+.historic-grid { gap: 0; border-block: 1px solid var(--rule); }
+.historic-record { border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 14px 0; }
+.historic-record + .historic-record { border-left: 1px solid var(--rule); padding-left: 24px; }
+.historic-value { font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+.forecast-focus::before { display: none; }
+.forecast-focus .forecast-card { border: 0; border-top: 3px solid #5b90a2; border-radius: 0 0 8px 8px; box-shadow: none; background: #f0f7fa; padding: 18px; }
+.forecast-focus .forecast-card:first-child { border-top: 3px solid #126781; }
+.forecast-focus .forecast-card .central { color: var(--ink); }
+.history-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(278px, 1fr); gap: clamp(18px, 3vw, 42px); align-items: start; }
+.history-plot { min-width: 0; }
+.history-table { padding-left: 24px; margin-top: 16px; border-left: 1px solid var(--rule); }
+.daily-readings { margin: 0; font-size: 14px; }
+.daily-readings td, .daily-readings th { border-color: var(--rule); }
+.daily-readings tbody tr:first-child { background: #eaf4f6; }
+.daily-readings tbody tr:first-child > * { font-weight: 700; }
+.chart-controls button { min-height: 44px; }
+:focus-visible { outline: 3px solid #12749b; outline-offset: 3px; }
+.station-signal a:focus-visible, .station-landscape :focus-visible { outline-color: white; }
+@media (max-width: 880px) {
+  .history-layout { grid-template-columns: 1fr; gap: 14px; }
+  .history-table { padding: 0; margin: 0; border: 0; }
+  .station-signal { grid-template-columns: minmax(100px, .7fr) minmax(100px, .65fr) 1fr; }
+  .station-signal > a { grid-column: 3; margin-top: -6px; }
+}
+@media (max-width: 680px) {
+  .site-header { padding-block: 12px 0; gap: 4px; }
+  .site-header nav { justify-content: space-between; gap: 4px; }
+  .site-header nav a { font-size: clamp(10px, 2.8vw, 13px); }
+  .station-overview { grid-template-columns: 1fr; margin-top: 15px; border-radius: 16px 16px 0 0; }
+  .station-reading { padding: 21px; }
+  .station-reading h1 { margin-bottom: 15px; }
+  .station-landscape { min-height: clamp(125px, 31vw, 180px); }
+  .station-landscape .river-caption { padding: 16px 12px 8px; }
+  .station-signal { grid-template-columns: 1fr minmax(105px, .75fr); gap: 12px; padding: 18px 21px; border-radius: 0 0 16px 16px; }
+  .station-signal > p, .station-signal > a { grid-column: 1/-1; margin: 0; }
+  .station-signal > p { max-width: none; }
+  .historic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .historic-record { padding-right: 10px; }
+  .historic-record + .historic-record { padding-left: 12px; padding-right: 0; }
+  .historic-record h3 { font-size: 12px; }
+  .historic-record a { overflow-wrap: anywhere; }
+  .daily-readings { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landscape-media video { display: none; }
+}
+@media print {
+  .station-landscape, .site-header nav { display: none; }
+  .station-overview, .station-signal { display: block; }
+  .station-signal, .station-signal * { color: #12394b !important; }
+}
+
+.site-header { position: sticky; top: 0; z-index: 6; background: #eff7fa; }
+.site-header nav a[aria-current="location"] { color: #074e69; font-weight: 700; border-bottom: 2px solid #15728c; }
+html { scroll-padding-top: 82px; }
+section[id] { scroll-margin-top: 10px; }
+.skip-link { z-index: 7; }
+@media (max-width: 780px) { html { scroll-padding-top: 128px; } }
+@media (max-height: 480px), print {
+  .site-header { position: static; }
+  html { scroll-padding-top: 8px; }
+}

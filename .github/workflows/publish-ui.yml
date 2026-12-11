@@ -62,6 +62,7 @@ jobs:
           assert 'tabatinga.js' not in html, 'Script visual de Tabatinga ainda no HTML'
           assert 'tabatinga.css' not in html, 'Estilo visual de Tabatinga ainda no HTML'
           assert 'id="projecoes"' in html, 'Projecoes do MPHI ausentes'
+          assert 'class="station-overview"' in html, 'Novo panorama da estacao ausente'
           assert 'id="dailyReadings"' in html and 'weather.js' not in html, 'Historico diario ausente ou meteorologia ainda ativa'
           assert 'MPHI-PUBLIC-VIEW-V2' in html, 'Novo painel de previsao nao encontrado'
           assert 'shadowProjectionBlock' not in html, 'Projecao paralela exposta no publico'
@@ -98,11 +99,11 @@ jobs:
                   req = Request(url + str(time.time_ns()), headers={'Cache-Control': 'no-cache'})
                   with urlopen(req, timeout=15) as response:
                       page = response.read().decode('utf-8')
-                  css_req = Request('https://edgequeiroz.github.io/mphi-rio-negro/styles.css?v=20261210-medicoes&verify=' + str(time.time_ns()), headers={'Cache-Control': 'no-cache'})
+                  css_req = Request('https://edgequeiroz.github.io/mphi-rio-negro/styles.css?v=20261210-painel&verify=' + str(time.time_ns()), headers={'Cache-Control': 'no-cache'})
                   with urlopen(css_req, timeout=15) as stylesheet:
                       css = stylesheet.read().decode('utf-8')
                   has_positions = page.index('class="update-strip"') < page.index('class="historic-records"') < page.index('class="facts-strip"') < page.index('id="projecoes"')
-                  if 'id="dailyReadings"' in page and 'weather.js' not in page and 'id="tabatinga"' not in page and 'tabatinga.js' not in page and 'id="projecoes"' in page and 'MPHI-PUBLIC-VIEW-V2' in page and 'shadowProjectionBlock' not in page and 'MPHI-LIGHT-BLUE-V3' in page and 'MPHI WATER-BLUE V3' in css and has_positions:
+                  if 'class="station-overview"' in page and '.station-overview' in css and 'id="dailyReadings"' in page and 'weather.js' not in page and 'id="tabatinga"' not in page and 'tabatinga.js' not in page and 'id="projecoes"' in page and 'MPHI-PUBLIC-VIEW-V2' in page and 'shadowProjectionBlock' not in page and 'MPHI-LIGHT-BLUE-V3' in page and 'MPHI WATER-BLUE V3' in css and has_positions:
                       print('CONFIRMADO: tema azul-claro, marcas historicas abaixo da medicao e previsao unica preservada.')
                       break
                   print(f'Tentativa {attempt}: HTML publico ainda antigo ou incompleto.')

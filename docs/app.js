@@ -29,9 +29,6 @@ function renderFreshness(){
   const c=model.current,s=collectionStatus;
   $('updatedAt').textContent='Dados atualizados em '+fmtTime(model.meta.updated_at);
   $('checkedAt').textContent='Última consulta ao Porto: '+fmtTime(s?.checked_at);
-  $('topDate').textContent=fmtDate(c.date);
-  $('topUpdated').textContent=fmtTime(model.meta.updated_at);
-  $('topSource').textContent=s?.state==='error'?'Fonte indisponível · último dado preservado':s?.checked_at?'Porto de Manaus · última consulta '+fmtTime(s.checked_at):'Consulta à fonte ainda não confirmada';
   const today=localDate();
   const checkIsToday=s?.checked_at&&new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(s.checked_at))===today;
   const now=new Date(), scheduled=new Date(today+'T08:00:00-04:00');
@@ -220,6 +217,34 @@ function drawProjectionChart(){
   ctx.setLineDash([]);ctx.textAlign='center';ctx.font='10px system-ui';
   points.forEach(p=>{ctx.fillStyle='#547890';ctx.fillText(p.day?'+'+p.day+' dias':'Base',x(p.day),H-6);ctx.fillStyle='#167fae';ctx.beginPath();ctx.arc(x(p.day),y(p.central),3,0,Math.PI*2);ctx.fill();});
   canvas.setAttribute('aria-label','Projeção condicional a partir de '+fmtDate(model.current.date)+'. '+points.slice(1).map(p=>'Em '+p.day+' dias: central '+fmt(p.central)+' m; envelope '+fmt(Math.min(p.soft,p.stress))+' a '+fmt(Math.max(p.soft,p.stress))+' m').join('. ')+'. As linhas apenas conectam os horizontes; não são previsões diárias.');
+}
+
+// Keep the navigation aligned with the section at the top of the viewport.
+const sectionLinks=Array.from(document.querySelectorAll('.site-header nav a'));
+if(sectionLinks.length){
+  const header=document.querySelector('.site-header');
+  const sections=sectionLinks.map(link=>document.getElementById(link.hash.slice(1)));
+  let pending=false;
+  const updateSection=()=>{
+    pending=false;
+    const edge=header.getBoundingClientRect().bottom+32;
+    let current=0;
+    sections.forEach((section,index)=>{
+      if(section.getBoundingClientRect().top<=edge)current=index;
+    });
+    if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2)current=sections.length-1;
+    sectionLinks.forEach((link,index)=>{
+      if(index===current)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  const scheduleUpdate=()=>{
+    if(!pending){pending=true;window.requestAnimationFrame(updateSection);}
+  };
+  window.addEventListener('scroll',scheduleUpdate,{passive:true});
+  window.addEventListener('resize',scheduleUpdate);
+  window.addEventListener('load',scheduleUpdate);
+  updateSection();
 }
 
 let resizeTimer;
