@@ -19,7 +19,9 @@ test('one public Rio Negro forecast, basin research only behind the scenes', () 
     assert.ok(!html.includes(hidden), 'Must not expose: ' + hidden);
   }
   assert.ok(html.indexOf('id="projecoes"') < html.indexOf('id="trajetoria"'));
-  assert.ok(html.indexOf('id="trajetoria"') < html.indexOf('id="meteorologia"'));
+  assert.match(html, /data-range="30" aria-pressed="true"/);
+  assert.match(html, /id="dailyReadings"/);
+  assert.doesNotMatch(html, /weather\.js|id="meteorologia"/);
   assert.ok(!js.includes('hydrologic_latest.json'));
   assert.ok(!js.includes('shadow_models'));
   assert.ok(!js.includes('shadowCard'));
@@ -68,6 +70,12 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
   for(const horizon of [7,15,30])assert.ok(cards.includes('Em '+horizon+' dias'));
   assert.ok(cards.includes('Ver faixa de cenários'));
   assert.ok(!cards.includes('Projeção experimental'));
+  const rows=el('dailyReadings');
+  assert.equal((rows.innerHTML.match(/<tr>/g)||[]).length,7);
+  vm.runInNewContext("renderDailyReadings([{date:'2026-11-28',level:16},{date:'2026-11-30',level:16.04}],{date:'2026-12-01',level:16.04})",context);
+  assert.match(el('historyComparison').textContent,/01\/12\/2026 · 0 cm/);
+  assert.match(rows.innerHTML,/30\/11\/2026<\/th><td>16,04 m<\/td><td>—/);
+  assert.match(rows.innerHTML,/29\/11\/2026<\/th><td>Sem medição/);
   assert.equal(requests.length,3);
   assert.ok(requests.every(u=>!/hydrologic_latest|basin_signals|tabatinga/.test(u)));
   assert.equal(el('loadError').hidden,true);
@@ -75,7 +83,7 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261118-azul-aguas/);
+  assert.match(html, /styles\.css\?v=20261210-medicoes/);
   assert.match(html, /name="theme-color" content="#eaf5fb"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [

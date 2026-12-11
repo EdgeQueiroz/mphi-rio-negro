@@ -5,7 +5,7 @@ const fmtTime=s=>s?new Date(s).toLocaleString('pt-BR',{timeZone:'America/Manaus'
 const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const signed=(n,d=0)=>n==null?'—':(n>0?'+':'')+fmt(n,d);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let model=null,validationData=null,collectionStatus=null,chartRange='all',loading=false;
+let model=null,validationData=null,collectionStatus=null,chartRange='30',loading=false;
 const $=id=>document.getElementById(id);
 async function fetchJSON(path,required=true){
   const r=await fetch(path+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
@@ -97,7 +97,28 @@ function render(){
     return `<article class="proj forecast-card"><div class="proj-head"><b>Em ${esc(days)} dias</b><small>${fmtDate(date.toISOString().slice(0,10))}</small></div><div class="central">${fmt(p.central)}<small>m</small></div><span class="proj-label">Cota central prevista · Rio Negro</span><p class="forecast-shift"><strong>${movement}</strong><span>${direction}</span></p><details class="forecast-envelope"><summary>Ver faixa de cenários</summary><p>${envelope}</p><small>Estimativas condicionais, não limites de confiança estatística.</small></details><p class="confidence">Confiança indicativa: ${esc(String(p.confidence||'em avaliação').toLowerCase())}</p></article>`;
   }).join('');
   $('seasonCards').innerHTML=Object.entries(model.seasonal).map(([m,s])=>`<div class="season-card ${m===c.date.slice(5,7)?'current':''}"><b>${new Date('2026-'+m+'-15T12:00:00Z').toLocaleDateString('pt-BR',{month:'long'})}</b>${m===c.date.slice(5,7)?'<small>MÊS DA ÚLTIMA MEDIÇÃO</small>':''}<p>1º quartil · ${fmt(s.q1)} m<br>Mediana · ${fmt(s.median)} m</p></div>`).join('');
+  renderDailyReadings(observed,c);
   renderFreshness();renderValidation();drawChart();drawProjectionChart();
+}
+function renderDailyReadings(observed, current){
+  const levels=new Map(observed.map(row=>[row.date,row.level]));
+  levels.set(current.date,current.level);
+  const lastDay=Date.parse(current.date);
+  const dateAt=offset=>new Date(lastDay-offset*86400000).toISOString().slice(0,10);
+  const rows=[];
+  for(let offset=0;offset<7;offset++){
+    const date=dateAt(offset);
+    const level=levels.get(date);
+    const previous=levels.get(dateAt(offset+1));
+    const comparable=Number.isFinite(level)&&Number.isFinite(previous);
+    const change=comparable?signed(Math.round((level-previous)*100))+' cm':'—';
+    if(offset===0){
+      $('historyLevel').textContent=fmt(level)+' m';
+      $('historyComparison').textContent=fmtDate(date)+' · '+(comparable?change+' em relação ao dia anterior':'Sem medição no dia anterior para comparar');
+    }
+    rows.push(`<tr><th scope="row">${fmtDate(date)}</th><td>${Number.isFinite(level)?fmt(level)+' m':'Sem medição'}</td><td>${change}</td></tr>`);
+  }
+  $('dailyReadings').innerHTML=rows.join('');
 }
 function renderValidation(){
   const panel=document.querySelector('.panel.validation');
@@ -155,7 +176,7 @@ function drawChart(){
   canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);
   const W=rect.width,H=rect.height,pad={l:44,r:20,t:27,b:28};
   let pts=model.series.filter(x=>Number.isFinite(x.level));
-  if(chartRange!=='all'){const cutoff=Date.parse(model.current.date)-Number(chartRange)*86400000;pts=pts.filter(p=>Date.parse(p.date)>=cutoff);}
+  if(chartRange!=='all'){const cutoff=Date.parse(model.current.date)-(Number(chartRange)-1)*86400000;pts=pts.filter(p=>Date.parse(p.date)>=cutoff);}
   if(!pts.length){$('chartSummary').textContent='Não há medições disponíveis neste período.';return;}
   const sea=model.seasonal[model.current.date.slice(5,7)],values=pts.map(p=>p.level);
   if(sea)values.push(sea.q1,sea.median);

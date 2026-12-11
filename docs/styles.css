@@ -661,3 +661,12 @@ footer{color:#55758b}
   .river-opening::before{background:#fff}
   .panel,.historic-records,.forecast-focus{box-shadow:none}
 }
+
+.history-reading {display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem 1rem;margin:1rem 0;color:#365a72}
+.history-reading strong {font-size:clamp(1.8rem,4vw,2.6rem);color:#164d71;line-height:1.15}
+.daily-readings {width:100%;border-collapse:collapse;margin:1.5rem 0;font-variant-numeric:tabular-nums}
+.daily-readings caption {text-align:left;font-size:1.1rem;font-weight:700;padding-bottom:.6rem}
+.daily-readings th,.daily-readings td {text-align:right;padding:.55rem .3rem;border-bottom:1px solid #c0dce9}
+.daily-readings th:first-child {text-align:left}
+.daily-readings thead {color:#365a72;font-size:.85rem}
+.daily-readings tbody th {font-weight:500}
