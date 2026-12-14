@@ -147,21 +147,7 @@ function renderOperational(c,calculated){
   if(operationalStrip)operationalStrip.dataset.status=c.status;
 }
 function setDailyFeedback(text){const el=$('dailyCardFeedback');if(el)el.textContent=text;}
-async function shareDailyCard(){
-  if(!model)return;
-  const text=dailySummary(model.current,model.current.delta_cm);
-  try{
-    if(navigator.share){await navigator.share({title:'MPHI · Rio Negro',text,url:'https://edgequeiroz.github.io/mphi-rio-negro/'});setDailyFeedback('Cartão compartilhado.');}
-    else{await navigator.clipboard.writeText(text);setDailyFeedback('Resumo copiado para compartilhar.');}
-  }catch(e){if(e?.name!=='AbortError')setDailyFeedback('Não foi possível compartilhar agora.');}
-}
-async function copyDailyCard(){
-  if(!model)return;
-  try{await navigator.clipboard.writeText(dailySummary(model.current,model.current.delta_cm));setDailyFeedback('Resumo copiado.');}
-  catch(e){setDailyFeedback('Não foi possível copiar automaticamente.');}
-}
-function downloadDailyCard(){
-  if(!model)return;
+function dailyCardCanvas(){
   const c=model.current,p7=model.projections?.['7'];
   const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
   const ctx=canvas.getContext('2d');
@@ -182,13 +168,47 @@ function downloadDailyCard(){
     ctx.fillStyle='#ffffff';ctx.font=value.length>28?'600 36px system-ui':'600 46px system-ui';ctx.fillText(value,72,y+54);
   });
   ctx.fillStyle='#c5dee9';ctx.font='400 29px system-ui';
-  ctx.fillText('Fonte: Porto de Manaus · MPHI v1.0',72,1242);
-  ctx.fillText('edgequeiroz.github.io/mphi-rio-negro',72,1290);
-  const link=document.createElement('a');
-  link.download='mphi-rio-negro-'+c.date+'.png';
-  link.href=canvas.toDataURL('image/png');
-  link.click();
-  setDailyFeedback('Imagem do cartão gerada.');
+  ctx.fillText('Fonte: Porto de Manaus · MPHI v1.0',72,1262);
+  return canvas;
+}
+function dailyCardBlob(){
+  return new Promise((resolve,reject)=>{
+    dailyCardCanvas().toBlob(blob=>blob?resolve(blob):reject(new Error('Falha ao gerar imagem')),'image/png');
+  });
+}
+async function shareDailyCard(){
+  if(!model)return;
+  try{
+    const blob=await dailyCardBlob();
+    const file=new File([blob],'mphi-rio-negro-'+model.current.date+'.png',{type:'image/png'});
+    if(navigator.canShare?.({files:[file]})){
+      await navigator.share({files:[file]});
+      setDailyFeedback('Imagem do cartão compartilhada.');
+      return;
+    }
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.download=file.name;link.href=url;link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    setDailyFeedback('Este navegador não compartilha imagem direto; baixei o cartão para você enviar.');
+  }catch(e){if(e?.name!=='AbortError')setDailyFeedback('Não foi possível compartilhar a imagem agora.');}
+}
+async function copyDailyCard(){
+  if(!model)return;
+  try{await navigator.clipboard.writeText(dailySummary(model.current,model.current.delta_cm));setDailyFeedback('Resumo copiado.');}
+  catch(e){setDailyFeedback('Não foi possível copiar automaticamente.');}
+}
+async function downloadDailyCard(){
+  if(!model)return;
+  try{
+    const blob=await dailyCardBlob();
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.download='mphi-rio-negro-'+model.current.date+'.png';
+    link.href=url;link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    setDailyFeedback('Imagem do cartão gerada.');
+  }catch(e){setDailyFeedback('Não foi possível gerar a imagem agora.');}
 }
 function renderDailyReadings(observed, current){
   const levels=new Map(observed.map(row=>[row.date,row.level]));
