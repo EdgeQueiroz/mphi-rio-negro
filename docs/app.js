@@ -168,7 +168,9 @@ function contextLine(c){
   const sea=model.seasonal[c.date.slice(5,7)];
   const medianCm=sea?Math.round((c.level-sea.median)*100):null;
   const parts=[];
-  if(droughtContext?.y2023)parts.push(contextDistance(Math.round((c.level-droughtContext.y2023)*100),fmtDate('2023-'+c.date.slice(5))));
+  const refYear=activeSignal?.type==='cheia'?'2021':'2023';
+  const refValue=droughtContext?.['y'+refYear];
+  if(refValue)parts.push(contextDistance(Math.round((c.level-refValue)*100),fmtDate(refYear+'-'+c.date.slice(5))));
   if(medianCm!==null)parts.push(contextDistance(medianCm,'mediana do mês'));
   return parts.join(' · ')||'contexto histórico indisponível';
 }
@@ -182,8 +184,8 @@ async function loadDroughtContext(c){
       const line=text.split('\n').find(row=>row.startsWith(year+'-'+suffix+','));
       return line?Number(line.split(',')[1])/100:null;
     };
-    droughtContext={y2023:find('2023'),y2024:find('2024')};
-  }catch(e){droughtContext={y2023:null,y2024:null};}
+    droughtContext={y2021:find('2021'),y2022:find('2022'),y2023:find('2023'),y2024:find('2024')};
+  }catch(e){droughtContext={y2021:null,y2022:null,y2023:null,y2024:null};}
   renderDroughtContext(c);
   const el=document.getElementById('dailyCardContext');
   if(el)el.textContent=contextLine(c);
@@ -192,19 +194,29 @@ function renderDroughtContext(c){
   const sea=model.seasonal[c.date.slice(5,7)];
   const observed=model.series.filter(x=>Number.isFinite(x.level));
   const minimum=observed.reduce((best,x)=>x.level<best.level?x:best,observed[0]);
+  const maximum=observed.reduce((best,x)=>x.level>best.level?x:best,observed[0]);
+  const flood=activeSignal?.type==='cheia';
+  $('droughtContextTitle').textContent=flood?'Hoje vs. anos de cheia':'Hoje vs. anos de seca';
   $('contextToday').textContent=fmt(c.level)+' m';
   $('contextTodayDetail').textContent=signed(c.delta_cm)+' cm no dia · '+accumulatedLabel(c);
-  const fill=(id,detailId,value,year)=>{
+  const years=flood?['2021','2022']:['2023','2024'];
+  const fill=(labelId,id,detailId,year)=>{
+    const value=droughtContext?.['y'+year];
+    $(labelId).textContent='Mesmo dia em '+year;
     $(id).textContent=Number.isFinite(value)?fmt(value)+' m':'—';
-    $(detailId).textContent=Number.isFinite(value)?'hoje: '+contextDistance(Math.round((c.level-value)*100),year):'sem dado para este dia';
+    $(detailId).textContent=Number.isFinite(value)?'hoje: '+contextDistance(Math.round((c.level-value)*100),year):'buscando série histórica…';
   };
-  fill('context2023','context2023Detail',droughtContext?.y2023,'2023');
-  fill('context2024','context2024Detail',droughtContext?.y2024,'2024');
+  fill('contextYearALabel','contextYearA','contextYearADetail',years[0]);
+  fill('contextYearBLabel','contextYearB','contextYearBDetail',years[1]);
   $('contextMedian').textContent=sea?fmt(sea.median)+' m':'—';
   $('contextMedianDetail').textContent=sea?'hoje: '+contextDistance(Math.round((c.level-sea.median)*100),'normal para a época'):'sem referência do mês';
-  const aboveRecord=Math.round((minimum.level-12.11)*100);
-  const medianText=sea?contextDistance(Math.round((c.level-sea.median)*100),'normal para a época'):'sem mediana de referência';
-  $('contextReading').textContent='A mínima observada neste ciclo foi '+fmt(minimum.level)+' m em '+fmtDate(minimum.date)+', '+contextDistance(aboveRecord,'recorde de seca de 2024 (12,11 m)')+'. Hoje o rio está '+medianText+'; o risco principal é uma recuperação lenta reduzir o patamar da próxima cheia.';
+  const normalText=sea?contextDistance(Math.round((c.level-sea.median)*100),'normal para a época'):'sem referência sazonal';
+  $('contextReading').textContent=flood
+    ?'A máxima observada neste ciclo foi '+fmt(maximum.level)+' m em '+fmtDate(maximum.date)+', '+contextDistance(Math.round((maximum.level-30.02)*100),'recorde de cheia de 2021 (30,02 m)')+'. Hoje o rio está '+normalText+'; a faixa acompanha o risco dominante de cheia.'
+    :'A mínima observada neste ciclo foi '+fmt(minimum.level)+' m em '+fmtDate(minimum.date)+', '+contextDistance(Math.round((minimum.level-12.11)*100),'recorde de seca de 2024 (12,11 m)')+'. Hoje o rio está '+normalText+'; o risco principal é uma recuperação lenta reduzir o patamar da próxima cheia.';
+  $('contextFootnote').textContent=flood
+    ?'Mesmo dia: série diária Manaus 14990000 (ANA/SGB). Referências de cheia: 2021, ano da maior cheia registrada (30,02 m), e 2022. A leitura descreve distância e ritmo; não é previsão de cheia severa.'
+    :'Mesmo dia: série diária Manaus 14990000 (ANA/SGB). Mínimas de referência: 12,70 m em 2023 e 12,11 m em 2024. A leitura descreve distância e ritmo; não é previsão de seca severa.';
 }
 function operationalGuidance(c){
   if(activeSignal?.type==='cheia'){

@@ -23,7 +23,7 @@
   <meta name="twitter:title" content="MPHI | Rio Negro — Manaus">
   <meta name="twitter:description" content="Cota do Rio Negro, projeções hidrológicas e validação contínua em Manaus.">
   <meta name="twitter:image" content="https://edgequeiroz.github.io/mphi-rio-negro/assets/mphi-rio-negro-social.jpg">
-  <link rel="stylesheet" href="styles.css?v=20261214-leigo">
+  <link rel="stylesheet" href="styles.css?v=20261214-mutavel">
 </head>
 <body>
 <a class="skip-link" href="#panorama">Ir para os dados do rio</a>
@@ -107,12 +107,12 @@
     <div class="panel-head"><div><p class="eyebrow">CONTEXTO HISTÓRICO</p><h2 id="droughtContextTitle">Hoje vs. anos de seca</h2></div></div>
     <div class="drought-grid">
       <article><span>Hoje</span><strong id="contextToday">—</strong><small id="contextTodayDetail">aguardando medição</small></article>
-      <article><span>Mesmo dia em 2023</span><strong id="context2023">—</strong><small id="context2023Detail">buscando série histórica…</small></article>
-      <article><span>Mesmo dia em 2024</span><strong id="context2024">—</strong><small id="context2024Detail">buscando série histórica…</small></article>
+      <article><span id="contextYearALabel">Mesmo dia em 2023</span><strong id="contextYearA">—</strong><small id="contextYearADetail">buscando série histórica…</small></article>
+      <article><span id="contextYearBLabel">Mesmo dia em 2024</span><strong id="contextYearB">—</strong><small id="contextYearBDetail">buscando série histórica…</small></article>
       <article><span>Normal para a época (mediana)</span><strong id="contextMedian">—</strong><small id="contextMedianDetail">referência histórica do MPHI</small></article>
     </div>
     <p id="contextReading" class="context-reading">Comparando a cota atual com os anos de seca e com o normal para a época…</p>
-    <p class="footnote">Mesmo dia: série diária Manaus 14990000 (ANA/SGB). Mínimas de referência: 12,70 m em 2023 e 12,11 m em 2024. A leitura descreve distância e ritmo; não é previsão de seca severa.</p>
+    <p class="footnote" id="contextFootnote">Mesmo dia: série diária Manaus 14990000 (ANA/SGB). A faixa alterna automaticamente entre anos de seca e anos de cheia conforme o risco dominante; a leitura não é previsão de evento severo.</p>
   </section>
   <section class="historic-records" aria-labelledby="historicTitle">
     <div class="historic-heading"><div><h2 id="historicTitle">Marcas históricas</h2></div><p>Os extremos registrados ajudam a colocar a cota de hoje em perspectiva.</p></div>
@@ -143,7 +143,7 @@
   <noscript><p class="load-error">Ative o JavaScript para carregar o painel. Os dados também estão disponíveis em <a href="data/latest.json">última medição</a>.</p></noscript>
 </main>
 <footer><a class="footer-brand" href="#panorama">MPHI <span>·</span> UIARA</a><p>Modelo Preditivo Hidrológico Uiara<br><span>Fonte operacional: Porto de Manaus · Referência histórica do projeto: Manaus 14990000 — ANA/SGB</span></p><a href="#metodo">Consultar método ↑</a></footer>
-<script src="app.js?v=20261214-leigo"></script>
+<script src="app.js?v=20261214-mutavel"></script>
 <script src="river-opening.js?v=20261002-rio" defer></script>
 <script src="forecast-archive.js?v=20260930-registros" defer></script>
 </body></html>
