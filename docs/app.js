@@ -5,7 +5,7 @@ const fmtTime=s=>s?new Date(s).toLocaleString('pt-BR',{timeZone:'America/Manaus'
 const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const signed=(n,d=0)=>n==null?'—':(n>0?'+':'')+fmt(n,d);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let model=null,droughtContext=null,validationData=null,collectionStatus=null,chartRange='30',loading=false;
+let model=null,droughtContext=null,activeSignal=null,validationData=null,collectionStatus=null,chartRange='30',loading=false;
 const $=id=>document.getElementById(id);
 async function fetchJSON(path,required=true){
   const r=await fetch(path+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
@@ -48,6 +48,25 @@ function renderFreshness(){
   }
   $('freshnessLabel').textContent=label;$('freshnessNote').textContent=note;$('updateDot').className='update-dot '+kind;
 }
+function activeIndex(c,sea,pk,observed){
+  const droughtComps=[['Posição sazonal',sea.q1&&c.level<sea.q1?2:sea.median&&c.level<sea.median?1:0],['Ritmo recente · 7 leituras',c.avg7<=-12?2:c.avg7<=-8?1:0],['Aceleração · 7 × 15',c.accel_7_15<=-2?2:c.accel_7_15<=-.5?1:0],['Pico antecedente',c.peak<pk.q1?2:c.peak<pk.median?1:0],['Queda desde o pico',c.drawdown>=4?2:c.drawdown>=3?1:0],['Persistência',c.persistence_points??(c.persistence_days>=7?2:0)]];
+  const recent=observed.slice(-8);
+  let risingDays=0;
+  for(let i=recent.length-1;i>0;i--){if(recent[i].level>recent[i-1].level)risingDays++;else break;}
+  const acc=accumulatedMovement(c);
+  const floodComps=[
+    ['Posição sazonal',c.level>=26?2:sea.median&&c.level>sea.median?1:0],
+    ['Ritmo de subida · 7 leituras',c.avg7>=10?2:c.avg7>=5?1:0],
+    ['Aceleração · 7 × 15',c.accel_7_15>=2?2:c.accel_7_15>=.5?1:0],
+    ['Patamar de cheia',c.level>=28?2:c.level>=27?1:0],
+    ['Subida acumulada',acc&&acc.deltaCm>=400?2:acc&&acc.deltaCm>=200?1:0],
+    ['Persistência da subida',risingDays>=7?2:risingDays>=4?1:0]
+  ];
+  const floodScore=floodComps.reduce((sum,x)=>sum+x[1],0);
+  const useFlood=(sea.median&&c.level>=sea.median&&floodScore>c.score)||c.level>=26;
+  const score=useFlood?floodScore:c.score;
+  return {type:useFlood?'cheia':'seca',score,status:score<=2?'NORMAL':score<=6?'ATENÇÃO':'ALTO',comps:useFlood?floodComps:droughtComps};
+}
 function render(){
   const c=model.current;
   $('level').textContent=fmt(c.level);$('delta24').textContent=signed(c.delta_cm)+' cm';
@@ -69,24 +88,28 @@ function render(){
   $('drawdown').textContent=fmt(c.drawdown)+' m';$('persistDays').textContent=c.persistence_days;
   $('observationInfo').textContent='Medição de '+fmtDate(c.date)+' · Porto de Manaus';
   $('projectionBase').textContent='Calculada a partir da medição de '+fmtDate(c.date)+'. Os prazos partem dessa data.';
-  $('statusBadge').textContent=c.status;$('statusBadge').className='status '+(c.status==='NORMAL'?'normal':c.status==='ALTO'?'high':'attention');
-  document.querySelector('.outlook-panel').dataset.status=c.status;
-  $('score').textContent=c.score;$('scoreStatus').textContent=c.status;
-  $('scoreMeter').innerHTML=Array.from({length:12},(_,i)=>`<i class="${i<c.score?'active':''}" aria-hidden="true"></i>`).join('');
-  $('scoreMeter').setAttribute('aria-label',`Pontuação ${c.score} de 12. ${c.status}.`);
-  $('signalTitle').textContent='Índice de atenção à seca';
+  const sea=model.seasonal[c.date.slice(5,7)]||{},pk=model.june_peak_reference;
+  activeSignal=activeIndex(c,sea,pk,observed);
+  $('statusBadge').textContent=activeSignal.status;$('statusBadge').className='status '+(activeSignal.status==='NORMAL'?'normal':activeSignal.status==='ALTO'?'high':'attention');
+  document.querySelector('.outlook-panel').dataset.status=activeSignal.status;
+  $('score').textContent=activeSignal.score;$('scoreStatus').textContent=activeSignal.status;
+  $('scoreMeter').innerHTML=Array.from({length:12},(_,i)=>`<i class="${i<activeSignal.score?'active':''}" aria-hidden="true"></i>`).join('');
+  $('scoreMeter').setAttribute('aria-label',`Índice de atenção à ${activeSignal.type}: ${activeSignal.score} de 12. ${activeSignal.status}.`);
+  $('signalTitle').textContent='Índice de atenção à '+activeSignal.type;
   const rising=(c.avg7??0)>0;
-  const descriptions={
+  const descriptions=activeSignal.type==='cheia'?{
+    NORMAL:'Os indicadores de cheia estão na faixa normal do modelo. Acompanhe a evolução das próximas medições.',
+    ATENÇÃO:'A dinâmica de cheia exige acompanhamento pelo patamar, ritmo de subida e persistência. O sinal é preditivo e não confirma cheia severa.',
+    ALTO:'Os indicadores de cheia atingiram a faixa alta do modelo. O sinal exige atenção e não confirma cheia severa.'
+  }:{
     NORMAL:'Os indicadores de seca estão na faixa normal do modelo. Acompanhe a evolução das próximas medições.',
-    ATENÇÃO:rising?'O rio está em recuperação, mas o índice segue em atenção pelo nível ainda abaixo do normal e pela persistência do sinal. Ele mede o legado da vazante — não é um índice de cheia.':'A dinâmica de vazante exige acompanhamento. O sinal é preditivo e não confirma seca severa.',
-    ALTO:rising?'Mesmo com o rio subindo, os indicadores de seca seguem altos pelo patamar e pela persistência. Este índice não mede risco de cheia.':'Os indicadores de seca atingiram a faixa alta do modelo. O sinal exige atenção e não confirma seca severa.'
+    ATENÇÃO:rising?'O rio está em recuperação, mas o índice segue em atenção pelo nível ainda abaixo do normal e pela persistência do sinal. Ele mede o legado da vazante.':'A dinâmica de vazante exige acompanhamento. O sinal é preditivo e não confirma seca severa.',
+    ALTO:rising?'Mesmo com o rio subindo, os indicadores de seca seguem altos pelo patamar e pela persistência do sinal.':'Os indicadores de seca atingiram a faixa alta do modelo. O sinal exige atenção e não confirma seca severa.'
   };
-  $('outlookText').textContent=descriptions[c.status]||'Consulte os critérios que compõem a leitura.';
+  $('outlookText').textContent=descriptions[activeSignal.status]||'Consulte os critérios que compõem a leitura.';
   $('sourceNote').textContent=model.meta.source_note;
   $('ratesGrid').innerHTML=[['3 leituras',c.avg3],['7 leituras',c.avg7],['15 leituras',c.avg15],['30 leituras',c.avg30]].map(([n,v])=>`<div class="rate ${v<0?'negative':''}"><span>Média · ${n}</span><b>${signed(v,2)} <small>cm/dia</small></b></div>`).join('');
-  const sea=model.seasonal[c.date.slice(5,7)]||{},pk=model.june_peak_reference;
-  const comps=[['Posição sazonal',sea.q1&&c.level<sea.q1?2:sea.median&&c.level<sea.median?1:0],['Ritmo recente · 7 leituras',c.avg7<=-12?2:c.avg7<=-8?1:0],['Aceleração · 7 × 15',c.accel_7_15<=-2?2:c.accel_7_15<=-.5?1:0],['Pico antecedente',c.peak<pk.q1?2:c.peak<pk.median?1:0],['Queda desde o pico',c.drawdown>=4?2:c.drawdown>=3?1:0],['Persistência',c.persistence_points??(c.persistence_days>=7?2:0)]];
-  $('scoreComponents').innerHTML=comps.map(([n,p])=>`<div class="component"><span>${n}</span><span class="component-meter" aria-hidden="true"><i class="${p>=1?'active':''}"></i><i class="${p>=2?'active':''}"></i></span><b>${p}/2</b></div>`).join('');
+  $('scoreComponents').innerHTML=activeSignal.comps.map(([n,p])=>`<div class="component"><span>${n}</span><span class="component-meter" aria-hidden="true"><i class="${p>=1?'active':''}"></i><i class="${p>=2?'active':''}"></i></span><b>${p}/2</b></div>`).join('');
   // Public view displays only MPHI v1.0. Experimental challenger models remain in separate data ledgers.
   $('projectionRows').innerHTML=['7','15','30'].map(days=>{
     const p=model.projections?.[days];
@@ -173,6 +196,11 @@ function renderDroughtContext(c){
   $('contextReading').textContent='A mínima observada neste ciclo foi '+fmt(minimum.level)+' m em '+fmtDate(minimum.date)+', '+contextDistance(aboveRecord,'recorde de seca de 2024 (12,11 m)')+'. Hoje o rio está '+medianText+'; o risco principal é uma recuperação lenta reduzir o patamar da próxima cheia.';
 }
 function operationalGuidance(c){
+  if(activeSignal?.type==='cheia'){
+    if(activeSignal.status==='ALTO')return 'Faixa alta de cheia: revisar áreas e estruturas sensíveis ao nível alto, validar restrições de navegação e atracação e acompanhar a próxima medição como ponto de decisão.';
+    if(activeSignal.status==='ATENÇÃO')return 'Faixa de atenção à cheia: revisar píer, embarcações e áreas sensíveis ao nível alto, deixar alternativas preparadas e acompanhar a medição diária.';
+    return 'Faixa normal de cheia: operação em rotina, mantendo o acompanhamento diário do nível do rio.';
+  }
   if(c.status==='ALTO')return 'Faixa alta do modelo: acionar a revisão do plano de contingência, validar restrições de navegação, calado, rotas e atracação antes de confirmar operações sensíveis e acompanhar a próxima medição como ponto de decisão.';
   if(c.status==='ATENÇÃO')return 'Faixa de atenção: revisar calado, rotas, píer e embarcações mais sensíveis, deixar alternativas preparadas e acompanhar a medição diária antes de assumir compromissos que dependam do nível do rio.';
   return 'Faixa normal do modelo: operação em rotina, mantendo o acompanhamento diário e a conferência dos limiares internos antes de operações sensíveis ao nível do rio.';
@@ -181,7 +209,7 @@ function dailySummary(c,calculated){
   const p7=model.projections?.['7'];
   const forecast=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'indisponível';
   const delta=calculated==null?signed(c.delta_cm)+' cm':signed(calculated,Number.isInteger(calculated)?0:2)+' cm';
-  return `MPHI · Rio Negro — ${fmtDate(c.date)}\nCota no Porto de Manaus: ${fmt(c.level)} m (${delta})\nAcumulado desde a virada: ${accumulatedLabel(c)}\nContexto: ${contextLine(c)}\nÍndice de atenção: ${c.score}/12 · ${c.status}\nPrevisão central em 7 dias: ${forecast}\n${operationalGuidance(c)}\nhttps://edgequeiroz.github.io/mphi-rio-negro/`;
+  return `MPHI · Rio Negro — ${fmtDate(c.date)}\nCota no Porto de Manaus: ${fmt(c.level)} m (${delta})\nAcumulado desde a virada: ${accumulatedLabel(c)}\nContexto: ${contextLine(c)}\nÍndice de atenção à ${activeSignal?.type||'seca'}: ${activeSignal?.score??c.score}/12 · ${activeSignal?.status||c.status}\nPrevisão central em 7 dias: ${forecast}\n${operationalGuidance(c)}\nhttps://edgequeiroz.github.io/mphi-rio-negro/`;
 }
 function renderOperational(c,calculated){
   $('operationalText').textContent=operationalGuidance(c);
@@ -191,7 +219,8 @@ function renderOperational(c,calculated){
   $('dailyCardDate').textContent='Medição de '+fmtDate(c.date)+' · Manaus';
   $('dailyCardLevel').textContent=fmt(c.level);
   $('dailyCardDelta').textContent=(calculated==null?signed(c.delta_cm)+' cm':signed(calculated,Number.isInteger(calculated)?0:2)+' cm');
-  $('dailyCardScore').textContent=c.score+'/12 · '+c.status;
+  $('dailyCardScoreLabel').textContent='Índice · '+(activeSignal?.type||'seca');
+  $('dailyCardScore').textContent=(activeSignal?.score??c.score)+'/12 · '+(activeSignal?.status||c.status);
   $('dailyCardForecast').textContent=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—';
   $('dailyCardPhase').textContent=c.phase||'—';
   $('dailyCardAccumulated').textContent=accumulatedLabel(c);
@@ -218,7 +247,7 @@ function dailyCardCanvas(){
   ctx.fillStyle='#ffffff';ctx.font='650 190px system-ui';ctx.fillText(fmt(c.level),64,470);
   const levelWidth=ctx.measureText(fmt(c.level)).width;
   ctx.font='500 54px system-ui';ctx.fillText('m',84+levelWidth,470);
-  const rows=[['Variação',signed(c.delta_cm)+' cm'],['Acumulado',accumulatedLabel(c)],['Índice de atenção',c.score+'/12 · '+c.status],['Previsão em 7 dias',p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—']];
+  const rows=[['Variação',signed(c.delta_cm)+' cm'],['Acumulado',accumulatedLabel(c)],['Índice · '+(activeSignal?.type||'seca'),(activeSignal?.score??c.score)+'/12 · '+(activeSignal?.status||c.status)],['Previsão em 7 dias',p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—']];
   rows.forEach(([label,value],i)=>{
     const y=590+i*118;
     ctx.fillStyle='#9bdde2';ctx.font='700 27px system-ui';ctx.fillText(label.toUpperCase(),72,y);
