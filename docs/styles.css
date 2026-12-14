@@ -816,3 +816,7 @@ section[id] { scroll-margin-top: 10px; }
 .daily-card-feedback{min-height:18px;margin:12px 0 0;color:#dff4f7;font-size:12px}
 @media(max-width:820px){.operational-strip{grid-template-columns:1fr}.daily-card-level{font-size:62px}}
 @media print{.daily-card-actions,.daily-card-feedback{display:none}.operational-strip{display:block}.daily-card{margin-top:18px;color:#12394b;background:#fff;border:1px solid var(--rule);box-shadow:none}.daily-card-date,.daily-card-source,.daily-card-level small{color:#456475}}
+
+.accumulated-text{margin-top:16px;padding:14px 16px;border-left:4px solid #126781;background:#eef7fa;color:#164d71;font-weight:650;line-height:1.55}
+.daily-card-wide{grid-column:1/-1}
+.daily-card-wide dd{font-size:16px;line-height:1.45}

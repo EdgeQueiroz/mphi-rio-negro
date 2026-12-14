@@ -23,7 +23,7 @@
   <meta name="twitter:title" content="MPHI | Rio Negro — Manaus">
   <meta name="twitter:description" content="Cota do Rio Negro, projeções hidrológicas e validação contínua em Manaus.">
   <meta name="twitter:image" content="https://edgequeiroz.github.io/mphi-rio-negro/assets/mphi-rio-negro-social.jpg">
-  <link rel="stylesheet" href="styles.css?v=20261214-operacional">
+  <link rel="stylesheet" href="styles.css?v=20261214-acumulado">
 </head>
 <body>
 <a class="skip-link" href="#panorama">Ir para os dados do rio</a>
@@ -61,6 +61,7 @@
       <p class="eyebrow">LEITURA OPERACIONAL</p>
       <h2 id="operationalTitle">O que isso significa para a operação</h2>
       <p id="operationalText">Aguardando os dados do modelo para traduzir o índice em orientação prática.</p>
+      <p id="accumulatedText" class="accumulated-text">Calculando o movimento acumulado desde a virada recente…</p>
       <p class="operational-note">Orientação de apoio à decisão. Não substitui avisos da Capitania dos Portos, do Porto de Manaus nem os procedimentos internos da Uiara; limiares de calado, rota e atracação devem ser validados pela operação.</p>
     </div>
     <article class="daily-card" aria-labelledby="dailyCardTitle">
@@ -73,6 +74,7 @@
         <div><dt>Índice</dt><dd id="dailyCardScore">—</dd></div>
         <div><dt>Em 7 dias</dt><dd id="dailyCardForecast">—</dd></div>
         <div><dt>Fase</dt><dd id="dailyCardPhase">—</dd></div>
+        <div class="daily-card-wide"><dt>Acumulado desde a virada</dt><dd id="dailyCardAccumulated">—</dd></div>
       </dl>
       <p class="daily-card-source">Fonte: Porto de Manaus · MPHI v1.0</p>
       <div class="daily-card-actions">
@@ -124,7 +126,7 @@
   <noscript><p class="load-error">Ative o JavaScript para carregar o painel. Os dados também estão disponíveis em <a href="data/latest.json">última medição</a>.</p></noscript>
 </main>
 <footer><a class="footer-brand" href="#panorama">MPHI <span>·</span> UIARA</a><p>Modelo Preditivo Hidrológico Uiara<br><span>Fonte operacional: Porto de Manaus · Referência histórica do projeto: Manaus 14990000 — ANA/SGB</span></p><a href="#metodo">Consultar método ↑</a></footer>
-<script src="app.js?v=20261214-operacional"></script>
+<script src="app.js?v=20261214-acumulado"></script>
 <script src="river-opening.js?v=20261002-rio" defer></script>
 <script src="forecast-archive.js?v=20260930-registros" defer></script>
 </body></html>

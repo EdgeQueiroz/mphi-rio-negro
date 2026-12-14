@@ -98,6 +98,26 @@ function render(){
   renderOperational(c,calculated);
   renderFreshness();renderValidation();drawChart();drawProjectionChart();
 }
+function accumulatedMovement(c){
+  const observed=model.series.filter(x=>Number.isFinite(x.level)&&x.date<=c.date);
+  const cutoff=Date.parse(c.date)-119*86400000;
+  const window=observed.filter(x=>Date.parse(x.date)>=cutoff);
+  if(!window.length)return null;
+  const rising=(c.avg7??0)>=0;
+  const extreme=window.reduce((best,x)=>rising?(x.level<best.level?x:best):(x.level>best.level?x:best),window[0]);
+  const sameExtreme=window.filter(x=>x.level===extreme.level);
+  const turn=sameExtreme.at(-1);
+  const deltaCm=Math.round((c.level-extreme.level)*100);
+  const days=Math.round((Date.parse(c.date)-Date.parse(turn.date))/86400000);
+  return {rising,extreme,turn,deltaCm,days};
+}
+function accumulatedLabel(c){
+  const a=accumulatedMovement(c);
+  if(!a)return '—';
+  const verb=a.deltaCm>0?'subiu':a.deltaCm<0?'caiu':'estável';
+  const amount=a.deltaCm===0?'sem variação acumulada':verb+' '+Math.abs(a.deltaCm)+' cm';
+  return amount+' desde '+fmt(a.extreme.level)+' m em '+fmtDate(a.turn.date);
+}
 function operationalGuidance(c){
   if(c.status==='ALTO')return 'Faixa alta do modelo: acionar a revisão do plano de contingência, validar restrições de navegação, calado, rotas e atracação antes de confirmar operações sensíveis e acompanhar a próxima medição como ponto de decisão.';
   if(c.status==='ATENÇÃO')return 'Faixa de atenção: revisar calado, rotas, píer e embarcações mais sensíveis, deixar alternativas preparadas e acompanhar a medição diária antes de assumir compromissos que dependam do nível do rio.';
@@ -107,10 +127,12 @@ function dailySummary(c,calculated){
   const p7=model.projections?.['7'];
   const forecast=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'indisponível';
   const delta=calculated==null?signed(c.delta_cm)+' cm':signed(calculated,Number.isInteger(calculated)?0:2)+' cm';
-  return `MPHI · Rio Negro — ${fmtDate(c.date)}\nCota no Porto de Manaus: ${fmt(c.level)} m (${delta})\nÍndice de atenção: ${c.score}/12 · ${c.status}\nPrevisão central em 7 dias: ${forecast}\n${operationalGuidance(c)}\nhttps://edgequeiroz.github.io/mphi-rio-negro/`;
+  return `MPHI · Rio Negro — ${fmtDate(c.date)}\nCota no Porto de Manaus: ${fmt(c.level)} m (${delta})\nAcumulado desde a virada: ${accumulatedLabel(c)}\nÍndice de atenção: ${c.score}/12 · ${c.status}\nPrevisão central em 7 dias: ${forecast}\n${operationalGuidance(c)}\nhttps://edgequeiroz.github.io/mphi-rio-negro/`;
 }
 function renderOperational(c,calculated){
   $('operationalText').textContent=operationalGuidance(c);
+  const acc=accumulatedMovement(c);
+  $('accumulatedText').textContent=acc?('Movimento acumulado: o rio '+accumulatedLabel(c)+' ('+acc.days+(acc.days===1?' dia':' dias')+' desde a virada).'):'Movimento acumulado indisponível.';
   const p7=model.projections?.['7'];
   $('dailyCardDate').textContent='Medição de '+fmtDate(c.date)+' · Manaus';
   $('dailyCardLevel').textContent=fmt(c.level);
@@ -118,6 +140,7 @@ function renderOperational(c,calculated){
   $('dailyCardScore').textContent=c.score+'/12 · '+c.status;
   $('dailyCardForecast').textContent=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—';
   $('dailyCardPhase').textContent=c.phase||'—';
+  $('dailyCardAccumulated').textContent=accumulatedLabel(c);
   const dailyCard=document.querySelector('.daily-card');
   if(dailyCard)dailyCard.dataset.status=c.status;
   const operationalStrip=document.querySelector('.operational-strip');
@@ -152,11 +175,11 @@ function downloadDailyCard(){
   ctx.fillStyle='#ffffff';ctx.font='650 190px system-ui';ctx.fillText(fmt(c.level),64,470);
   const levelWidth=ctx.measureText(fmt(c.level)).width;
   ctx.font='500 54px system-ui';ctx.fillText('m',84+levelWidth,470);
-  const rows=[['Variação',signed(c.delta_cm)+' cm'],['Índice de atenção',c.score+'/12 · '+c.status],['Previsão em 7 dias',p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—'],['Fase',c.phase||'—']];
+  const rows=[['Variação',signed(c.delta_cm)+' cm'],['Acumulado',accumulatedLabel(c)],['Índice de atenção',c.score+'/12 · '+c.status],['Previsão em 7 dias',p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—']];
   rows.forEach(([label,value],i)=>{
     const y=590+i*118;
     ctx.fillStyle='#9bdde2';ctx.font='700 27px system-ui';ctx.fillText(label.toUpperCase(),72,y);
-    ctx.fillStyle='#ffffff';ctx.font='600 46px system-ui';ctx.fillText(value,72,y+54);
+    ctx.fillStyle='#ffffff';ctx.font=value.length>28?'600 36px system-ui':'600 46px system-ui';ctx.fillText(value,72,y+54);
   });
   ctx.fillStyle='#c5dee9';ctx.font='400 29px system-ui';
   ctx.fillText('Fonte: Porto de Manaus · MPHI v1.0',72,1242);
