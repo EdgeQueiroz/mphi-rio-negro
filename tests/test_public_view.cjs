@@ -76,14 +76,17 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
   assert.match(el('historyComparison').textContent,/01\/12\/2026 · 0 cm/);
   assert.match(rows.innerHTML,/30\/11\/2026<\/th><td>16,04 m<\/td><td>—/);
   assert.match(rows.innerHTML,/29\/11\/2026<\/th><td>Sem medição/);
-  assert.equal(requests.length,3);
+  await new Promise(resolve=>setImmediate(resolve));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(requests.length,4);
+  assert.ok(requests.some(u=>u.includes("amazon-manaus.csv")));
   assert.ok(requests.every(u=>!/hydrologic_latest|basin_signals|tabatinga/.test(u)));
   assert.equal(el('loadError').hidden,true);
 });
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261214-imagem/);
+  assert.match(html, /styles\.css\?v=20261214-contexto/);
   assert.match(html, /name="theme-color" content="#eaf5fb"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
@@ -110,6 +113,8 @@ test('water-blue theme and historical records directly after the current gauge',
   assert.match(html, /Compartilhar imagem/);
   assert.match(js, /navigator\.canShare/);
   assert.match(js, /files:\[file\]/);
+  assert.match(html, /Hoje vs\. anos de seca/);
+  assert.match(js, /loadDroughtContext/);
   assert.match(html, /vigília programada a partir das 07:43/);
   assert.doesNotMatch(html, /programada a partir das 08:00/);
 });

@@ -5,7 +5,7 @@ const fmtTime=s=>s?new Date(s).toLocaleString('pt-BR',{timeZone:'America/Manaus'
 const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const signed=(n,d=0)=>n==null?'—':(n>0?'+':'')+fmt(n,d);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let model=null,validationData=null,collectionStatus=null,chartRange='30',loading=false;
+let model=null,droughtContext=null,validationData=null,collectionStatus=null,chartRange='30',loading=false;
 const $=id=>document.getElementById(id);
 async function fetchJSON(path,required=true){
   const r=await fetch(path+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
@@ -118,6 +118,53 @@ function accumulatedLabel(c){
   const amount=a.deltaCm===0?'sem variação acumulada':verb+' '+Math.abs(a.deltaCm)+' cm';
   return amount+' desde '+fmt(a.extreme.level)+' m em '+fmtDate(a.turn.date);
 }
+function contextDistance(cm,reference){
+  const abs=Math.abs(cm);
+  const amount=abs>=100?fmt(abs/100)+' m':abs+' cm';
+  return cm>0?amount+' acima de '+reference:cm<0?amount+' abaixo de '+reference:'no mesmo nível de '+reference;
+}
+function contextLine(c){
+  const sea=model.seasonal[c.date.slice(5,7)];
+  const medianCm=sea?Math.round((c.level-sea.median)*100):null;
+  const parts=[];
+  if(droughtContext?.y2023)parts.push(contextDistance(Math.round((c.level-droughtContext.y2023)*100),fmtDate('2023-'+c.date.slice(5))));
+  if(medianCm!==null)parts.push(contextDistance(medianCm,'a mediana do mês'));
+  return parts.join(' · ')||'contexto histórico indisponível';
+}
+async function loadDroughtContext(c){
+  try{
+    const response=await fetch('https://raw.githubusercontent.com/Data4ThePeople/RiverLevels-public/main/data/processed/amazon-manaus.csv');
+    if(!response.ok)throw new Error('historical series unavailable');
+    const text=await response.text();
+    const suffix=c.date.slice(5);
+    const find=year=>{
+      const line=text.split('\n').find(row=>row.startsWith(year+'-'+suffix+','));
+      return line?Number(line.split(',')[1])/100:null;
+    };
+    droughtContext={y2023:find('2023'),y2024:find('2024')};
+  }catch(e){droughtContext={y2023:null,y2024:null};}
+  renderDroughtContext(c);
+  const el=document.getElementById('dailyCardContext');
+  if(el)el.textContent=contextLine(c);
+}
+function renderDroughtContext(c){
+  const sea=model.seasonal[c.date.slice(5,7)];
+  const observed=model.series.filter(x=>Number.isFinite(x.level));
+  const minimum=observed.reduce((best,x)=>x.level<best.level?x:best,observed[0]);
+  $('contextToday').textContent=fmt(c.level)+' m';
+  $('contextTodayDetail').textContent=signed(c.delta_cm)+' cm no dia · '+accumulatedLabel(c);
+  const fill=(id,detailId,value,year)=>{
+    $(id).textContent=Number.isFinite(value)?fmt(value)+' m':'—';
+    $(detailId).textContent=Number.isFinite(value)?'hoje: '+contextDistance(Math.round((c.level-value)*100),year):'sem dado para este dia';
+  };
+  fill('context2023','context2023Detail',droughtContext?.y2023,'2023');
+  fill('context2024','context2024Detail',droughtContext?.y2024,'2024');
+  $('contextMedian').textContent=sea?fmt(sea.median)+' m':'—';
+  $('contextMedianDetail').textContent=sea?'hoje: '+contextDistance(Math.round((c.level-sea.median)*100),'a mediana'):'sem referência do mês';
+  const aboveRecord=Math.round((minimum.level-12.11)*100);
+  const medianText=sea?contextDistance(Math.round((c.level-sea.median)*100),'a mediana do mês'):'sem mediana de referência';
+  $('contextReading').textContent='A mínima observada neste ciclo foi '+fmt(minimum.level)+' m em '+fmtDate(minimum.date)+', '+contextDistance(aboveRecord,'o recorde de seca de 2024 (12,11 m)')+'. Hoje o rio está '+medianText+'; o risco principal é uma recuperação lenta reduzir o patamar da próxima cheia.';
+}
 function operationalGuidance(c){
   if(c.status==='ALTO')return 'Faixa alta do modelo: acionar a revisão do plano de contingência, validar restrições de navegação, calado, rotas e atracação antes de confirmar operações sensíveis e acompanhar a próxima medição como ponto de decisão.';
   if(c.status==='ATENÇÃO')return 'Faixa de atenção: revisar calado, rotas, píer e embarcações mais sensíveis, deixar alternativas preparadas e acompanhar a medição diária antes de assumir compromissos que dependam do nível do rio.';
@@ -127,7 +174,7 @@ function dailySummary(c,calculated){
   const p7=model.projections?.['7'];
   const forecast=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'indisponível';
   const delta=calculated==null?signed(c.delta_cm)+' cm':signed(calculated,Number.isInteger(calculated)?0:2)+' cm';
-  return `MPHI · Rio Negro — ${fmtDate(c.date)}\nCota no Porto de Manaus: ${fmt(c.level)} m (${delta})\nAcumulado desde a virada: ${accumulatedLabel(c)}\nÍndice de atenção: ${c.score}/12 · ${c.status}\nPrevisão central em 7 dias: ${forecast}\n${operationalGuidance(c)}\nhttps://edgequeiroz.github.io/mphi-rio-negro/`;
+  return `MPHI · Rio Negro — ${fmtDate(c.date)}\nCota no Porto de Manaus: ${fmt(c.level)} m (${delta})\nAcumulado desde a virada: ${accumulatedLabel(c)}\nContexto: ${contextLine(c)}\nÍndice de atenção: ${c.score}/12 · ${c.status}\nPrevisão central em 7 dias: ${forecast}\n${operationalGuidance(c)}\nhttps://edgequeiroz.github.io/mphi-rio-negro/`;
 }
 function renderOperational(c,calculated){
   $('operationalText').textContent=operationalGuidance(c);
@@ -141,6 +188,9 @@ function renderOperational(c,calculated){
   $('dailyCardForecast').textContent=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—';
   $('dailyCardPhase').textContent=c.phase||'—';
   $('dailyCardAccumulated').textContent=accumulatedLabel(c);
+  $('dailyCardContext').textContent=contextLine(c);
+  renderDroughtContext(c);
+  loadDroughtContext(c);
   const dailyCard=document.querySelector('.daily-card');
   if(dailyCard)dailyCard.dataset.status=c.status;
   const operationalStrip=document.querySelector('.operational-strip');
@@ -167,6 +217,8 @@ function dailyCardCanvas(){
     ctx.fillStyle='#9bdde2';ctx.font='700 27px system-ui';ctx.fillText(label.toUpperCase(),72,y);
     ctx.fillStyle='#ffffff';ctx.font=value.length>28?'600 36px system-ui':'600 46px system-ui';ctx.fillText(value,72,y+54);
   });
+  ctx.fillStyle='#ffffff';ctx.font='600 31px system-ui';
+  ctx.fillText(contextLine(c),72,1204);
   ctx.fillStyle='#c5dee9';ctx.font='400 29px system-ui';
   ctx.fillText('Fonte: Porto de Manaus · MPHI v1.0',72,1262);
   return canvas;

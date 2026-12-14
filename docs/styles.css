@@ -820,3 +820,13 @@ section[id] { scroll-margin-top: 10px; }
 .accumulated-text{margin-top:16px;padding:14px 16px;border-left:4px solid #126781;background:#eef7fa;color:#164d71;font-weight:650;line-height:1.55}
 .daily-card-wide{grid-column:1/-1}
 .daily-card-wide dd{font-size:16px;line-height:1.45}
+
+.drought-context{margin:24px 0}
+.drought-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.drought-grid article{padding:18px;border:1px solid #d7e5ec;border-radius:16px;background:#f7fbfd}
+.drought-grid span{display:block;color:#126781;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.drought-grid strong{display:block;margin:8px 0 4px;color:#0d3d52;font-size:32px}
+.drought-grid small{color:#527080;line-height:1.45}
+.context-reading{margin-top:18px;padding:16px 18px;border-left:4px solid #d97706;background:#fff8ed;color:#5b3a12;line-height:1.6;font-weight:600}
+@media(max-width:900px){.drought-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.drought-grid{grid-template-columns:1fr}}
