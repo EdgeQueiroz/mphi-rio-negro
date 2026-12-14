@@ -121,14 +121,15 @@ function accumulatedLabel(c){
 function contextDistance(cm,reference){
   const abs=Math.abs(cm);
   const amount=abs>=100?fmt(abs/100)+' m':abs+' cm';
-  return cm>0?amount+' acima de '+reference:cm<0?amount+' abaixo de '+reference:'no mesmo nível de '+reference;
+  const prep=/^(mediana|referência)/.test(reference)?'da':/^recorde/.test(reference)?'do':'de';
+  return cm>0?amount+' acima '+prep+' '+reference:cm<0?amount+' abaixo '+prep+' '+reference:'no mesmo nível '+prep+' '+reference;
 }
 function contextLine(c){
   const sea=model.seasonal[c.date.slice(5,7)];
   const medianCm=sea?Math.round((c.level-sea.median)*100):null;
   const parts=[];
   if(droughtContext?.y2023)parts.push(contextDistance(Math.round((c.level-droughtContext.y2023)*100),fmtDate('2023-'+c.date.slice(5))));
-  if(medianCm!==null)parts.push(contextDistance(medianCm,'a mediana do mês'));
+  if(medianCm!==null)parts.push(contextDistance(medianCm,'mediana do mês'));
   return parts.join(' · ')||'contexto histórico indisponível';
 }
 async function loadDroughtContext(c){
@@ -160,10 +161,10 @@ function renderDroughtContext(c){
   fill('context2023','context2023Detail',droughtContext?.y2023,'2023');
   fill('context2024','context2024Detail',droughtContext?.y2024,'2024');
   $('contextMedian').textContent=sea?fmt(sea.median)+' m':'—';
-  $('contextMedianDetail').textContent=sea?'hoje: '+contextDistance(Math.round((c.level-sea.median)*100),'a mediana'):'sem referência do mês';
+  $('contextMedianDetail').textContent=sea?'hoje: '+contextDistance(Math.round((c.level-sea.median)*100),'mediana'):'sem referência do mês';
   const aboveRecord=Math.round((minimum.level-12.11)*100);
-  const medianText=sea?contextDistance(Math.round((c.level-sea.median)*100),'a mediana do mês'):'sem mediana de referência';
-  $('contextReading').textContent='A mínima observada neste ciclo foi '+fmt(minimum.level)+' m em '+fmtDate(minimum.date)+', '+contextDistance(aboveRecord,'o recorde de seca de 2024 (12,11 m)')+'. Hoje o rio está '+medianText+'; o risco principal é uma recuperação lenta reduzir o patamar da próxima cheia.';
+  const medianText=sea?contextDistance(Math.round((c.level-sea.median)*100),'mediana do mês'):'sem mediana de referência';
+  $('contextReading').textContent='A mínima observada neste ciclo foi '+fmt(minimum.level)+' m em '+fmtDate(minimum.date)+', '+contextDistance(aboveRecord,'recorde de seca de 2024 (12,11 m)')+'. Hoje o rio está '+medianText+'; o risco principal é uma recuperação lenta reduzir o patamar da próxima cheia.';
 }
 function operationalGuidance(c){
   if(c.status==='ALTO')return 'Faixa alta do modelo: acionar a revisão do plano de contingência, validar restrições de navegação, calado, rotas e atracação antes de confirmar operações sensíveis e acompanhar a próxima medição como ponto de decisão.';
