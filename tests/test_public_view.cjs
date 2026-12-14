@@ -86,8 +86,8 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261214-praevia/);
-  assert.match(html, /name="theme-color" content="#eaf5fb"/);
+  assert.match(html, /styles\.css\?v=20261214-pwa/);
+  assert.match(html, /name="theme-color" content="#081522"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
     'id="panorama"',
@@ -118,6 +118,7 @@ test('water-blue theme and historical records directly after the current gauge',
   assert.match(html, /Hoje vs\. anos de seca/);
   assert.match(html, /Praevia/);
   assert.doesNotMatch(html, /Uiara/);
+  assert.match(html, /manifest\.webmanifest/);
   assert.match(js, /Hoje vs\. anos de cheia/);
   assert.match(js, /loadDroughtContext/);
   assert.match(js, /activeIndex/);

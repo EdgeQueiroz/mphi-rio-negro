@@ -1,0 +1,19 @@
+{
+  "background_color": "#081522",
+  "description": "Nível oficial, tendência, projeções e confiabilidade do Rio Negro em Manaus.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icons/praevia.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Praevia — o Rio Negro, previsto",
+  "scope": "./",
+  "short_name": "Praevia",
+  "start_url": "./",
+  "theme_color": "#081522"
+}
