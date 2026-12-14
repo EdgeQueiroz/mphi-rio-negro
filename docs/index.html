@@ -23,7 +23,7 @@
   <meta name="twitter:title" content="MPHI | Rio Negro — Manaus">
   <meta name="twitter:description" content="Cota do Rio Negro, projeções hidrológicas e validação contínua em Manaus.">
   <meta name="twitter:image" content="https://edgequeiroz.github.io/mphi-rio-negro/assets/mphi-rio-negro-social.jpg">
-  <link rel="stylesheet" href="styles.css?v=20261214-fase">
+  <link rel="stylesheet" href="styles.css?v=20261214-leigo">
 </head>
 <body>
 <a class="skip-link" href="#panorama">Ir para os dados do rio</a>
@@ -56,6 +56,11 @@
     <p id="outlookText">Aguardando os dados do modelo.</p><a href="#leitura">Entender o índice <span aria-hidden="true">↓</span></a>
   </article>
   <section class="update-strip" aria-label="Atualização dos dados"><div><span class="update-dot" id="updateDot"></span><strong id="freshnessLabel">Consultando publicação</strong><span id="freshnessNote">A abertura da página não altera a data dos dados.</span></div><details class="update-details"><summary>Atualização e horários</summary><div class="update-popover"><p><b>Agenda:</b> todos os dias, vigília a partir das 07:43, horário de Manaus.</p><p id="updatedAt">Dados atualizados em —</p><p id="checkedAt">Última consulta ao Porto: —</p><p>Vigília com consultas a cada cinco minutos até 12:15, além de agendas redundantes até 14:49. O horário mostrado é o registro real da coleta; o Porto não informa a hora exata da publicação.</p><p>O serviço de agendamento pode atrasar. Sem nova medição, preservamos o último dado oficial, inclusive aos fins de semana.</p></div></details></section>
+  <section class="plain-summary" aria-labelledby="plainSummaryTitle">
+    <p class="eyebrow">EM RESUMO</p>
+    <h2 id="plainSummaryTitle">O rio, em linguagem simples</h2>
+    <p id="plainSummaryText">Aguardando a medição para resumir a situação do rio.</p>
+  </section>
   <section class="operational-strip" aria-labelledby="operationalTitle">
     <div class="operational-copy">
       <p class="eyebrow">LEITURA OPERACIONAL</p>
@@ -86,27 +91,6 @@
       <p id="dailyCardFeedback" class="daily-card-feedback" role="status" aria-live="polite"></p>
     </article>
   </section>
-  <section class="panel drought-context" aria-labelledby="droughtContextTitle">
-    <div class="panel-head"><div><p class="eyebrow">CONTEXTO HISTÓRICO</p><h2 id="droughtContextTitle">Hoje vs. anos de seca</h2></div></div>
-    <div class="drought-grid">
-      <article><span>Hoje</span><strong id="contextToday">—</strong><small id="contextTodayDetail">aguardando medição</small></article>
-      <article><span>Mesmo dia em 2023</span><strong id="context2023">—</strong><small id="context2023Detail">buscando série histórica…</small></article>
-      <article><span>Mesmo dia em 2024</span><strong id="context2024">—</strong><small id="context2024Detail">buscando série histórica…</small></article>
-      <article><span>Mediana do mês</span><strong id="contextMedian">—</strong><small id="contextMedianDetail">referência histórica do MPHI</small></article>
-    </div>
-    <p id="contextReading" class="context-reading">Comparando a cota atual com os anos de seca e com o normal para a época…</p>
-    <p class="footnote">Mesmo dia: série diária Manaus 14990000 (ANA/SGB). Mínimas de referência: 12,70 m em 2023 e 12,11 m em 2024. A leitura descreve distância e ritmo; não é previsão de seca severa.</p>
-  </section>
-  <section class="historic-records" aria-labelledby="historicTitle">
-    <div class="historic-heading"><div><h2 id="historicTitle">Marcas históricas</h2></div><p>Os extremos registrados ajudam a colocar a cota de hoje em perspectiva.</p></div>
-    <div class="historic-grid">
-      <article class="historic-record historic-flood"><div><span class="historic-symbol" aria-hidden="true">↑</span><h3>Maior cheia registrada</h3></div><p class="historic-value">30,02 <small>m</small></p><p class="historic-date">16 jun 2021</p><a href="https://www.gov.br/cemaden/pt-br/assuntos/monitoramento/boletim-de-impactos-de-extremos-de-origem-hidro-geo-climatico-em-atividades-estrategicas-para-o-brasil/boletim-de-impactos-de-extremos-de-origem-hidro-geo-climatico-em-atividades-estrategicas-para-o-brasil-08-07-2021" target="_blank" rel="noopener noreferrer">Fonte: Cemaden / Porto de Manaus ↗</a></article>
-      <article class="historic-record historic-drought"><div><span class="historic-symbol" aria-hidden="true">↓</span><h3>Maior seca registrada</h3></div><p class="historic-value">12,11 <small>m</small></p><p class="historic-date">10 out 2024</p><a href="https://www.gov.br/cemaden/pt-br/assuntos/noticias-cemaden/cemaden-analisa-secas-recentes-no-brasil-e-apresenta-diagnostico-e-projecoes-como-subsidio-para-a-cop-16/NotaTcnicaHistricodeSecasnoBrasileProjecoes_2024_CEMADEN_202411.pdf" target="_blank" rel="noopener noreferrer">Fonte: Cemaden / Porto de Manaus ↗</a></article>
-    </div>
-    <p class="historic-note">Cotas da régua do Porto de Manaus, com observações desde 1902. A altura na régua não equivale à profundidade do rio; estas marcas não são limiares de alerta do MPHI.</p>
-  </section>
-  <section class="facts-strip" aria-label="Contexto da medição"><article><span>Pico antecedente</span><b id="peak">—</b><small id="peakDate">—</small></article><article><span>Queda desde o pico</span><b id="drawdown">—</b><small>diferença até a última cota</small></article><article><span>Persistência do sinal</span><b><span id="persistDays">—</span> <small>dias consecutivos</small></b><small>gatilho: 7 dias · +2 pontos</small></article></section>
-  <!-- MPHI-PUBLIC-VIEW-V2: uma única previsão pública do Rio Negro; modelos paralelos não exibidos -->
   <section id="projecoes" class="panel projection-panel forecast-focus" aria-labelledby="projectionTitle">
     <div class="panel-head"><div><h2 id="projectionTitle">Previsão do nível do rio</h2><p id="projectionBase" class="panel-description">Previsão do nível do Rio Negro baseada na última medição oficial disponível.</p></div><span class="quiet-tag">MPHI v1.0 · PREVISÃO PÚBLICA</span></div>
     <div id="projectionRows" class="projection-rows" aria-label="Previsão única do Rio Negro para três horizontes"></div>
@@ -119,6 +103,27 @@
       <div><p class="basin-context-label">INTELIGÊNCIA HIDROLÓGICA NOS BASTIDORES</p><p>Além da medição de Manaus, o projeto acompanha estações do Rio Negro e do Solimões para investigar a influência da bacia sobre as cheias e vazantes. Esses estudos são experimentais e <strong>ainda não alteram a previsão pública MPHI v1.0</strong>.</p></div>
     </aside>
   </section>
+  <section class="panel drought-context" aria-labelledby="droughtContextTitle">
+    <div class="panel-head"><div><p class="eyebrow">CONTEXTO HISTÓRICO</p><h2 id="droughtContextTitle">Hoje vs. anos de seca</h2></div></div>
+    <div class="drought-grid">
+      <article><span>Hoje</span><strong id="contextToday">—</strong><small id="contextTodayDetail">aguardando medição</small></article>
+      <article><span>Mesmo dia em 2023</span><strong id="context2023">—</strong><small id="context2023Detail">buscando série histórica…</small></article>
+      <article><span>Mesmo dia em 2024</span><strong id="context2024">—</strong><small id="context2024Detail">buscando série histórica…</small></article>
+      <article><span>Normal para a época (mediana)</span><strong id="contextMedian">—</strong><small id="contextMedianDetail">referência histórica do MPHI</small></article>
+    </div>
+    <p id="contextReading" class="context-reading">Comparando a cota atual com os anos de seca e com o normal para a época…</p>
+    <p class="footnote">Mesmo dia: série diária Manaus 14990000 (ANA/SGB). Mínimas de referência: 12,70 m em 2023 e 12,11 m em 2024. A leitura descreve distância e ritmo; não é previsão de seca severa.</p>
+  </section>
+  <section class="historic-records" aria-labelledby="historicTitle">
+    <div class="historic-heading"><div><h2 id="historicTitle">Marcas históricas</h2></div><p>Os extremos registrados ajudam a colocar a cota de hoje em perspectiva.</p></div>
+    <div class="historic-grid">
+      <article class="historic-record historic-flood"><div><span class="historic-symbol" aria-hidden="true">↑</span><h3>Maior cheia registrada</h3></div><p class="historic-value">30,02 <small>m</small></p><p class="historic-date">16 jun 2021</p><a href="https://www.gov.br/cemaden/pt-br/assuntos/monitoramento/boletim-de-impactos-de-extremos-de-origem-hidro-geo-climatico-em-atividades-estrategicas-para-o-brasil/boletim-de-impactos-de-extremos-de-origem-hidro-geo-climatico-em-atividades-estrategicas-para-o-brasil-08-07-2021" target="_blank" rel="noopener noreferrer">Fonte: Cemaden / Porto de Manaus ↗</a></article>
+      <article class="historic-record historic-drought"><div><span class="historic-symbol" aria-hidden="true">↓</span><h3>Maior seca registrada</h3></div><p class="historic-value">12,11 <small>m</small></p><p class="historic-date">10 out 2024</p><a href="https://www.gov.br/cemaden/pt-br/assuntos/noticias-cemaden/cemaden-analisa-secas-recentes-no-brasil-e-apresenta-diagnostico-e-projecoes-como-subsidio-para-a-cop-16/NotaTcnicaHistricodeSecasnoBrasileProjecoes_2024_CEMADEN_202411.pdf" target="_blank" rel="noopener noreferrer">Fonte: Cemaden / Porto de Manaus ↗</a></article>
+    </div>
+    <p class="historic-note">Cotas da régua do Porto de Manaus, com observações desde 1902. A altura na régua não equivale à profundidade do rio; estas marcas não são limiares de alerta do MPHI.</p>
+  </section>
+  <section class="facts-strip" aria-label="Contexto da medição"><article><span>Pico antecedente</span><b id="peak">—</b><small id="peakDate">—</small></article><article><span>Queda desde o pico</span><b id="drawdown">—</b><small>diferença até a última cota</small></article><article><span>Persistência do sinal (dias seguidos)</span><b><span id="persistDays">—</span> <small>dias consecutivos</small></b><small>gatilho: 7 dias · +2 pontos</small></article></section>
+  <!-- MPHI-PUBLIC-VIEW-V2: uma única previsão pública do Rio Negro; modelos paralelos não exibidos -->
   <section id="trajetoria" class="panel chart-panel" aria-labelledby="trajectoryTitle"><div class="panel-head"><div><h2 id="trajectoryTitle">Histórico do nível do Rio Negro</h2></div><div class="chart-controls" role="group" aria-label="Período do gráfico"><button type="button" data-range="30" aria-pressed="true">30 dias</button><button type="button" data-range="60" aria-pressed="false">60 dias</button><button type="button" data-range="all" aria-pressed="false">Série completa</button></div></div>
     <div class="history-layout">
     <div class="history-plot">
@@ -138,7 +143,7 @@
   <noscript><p class="load-error">Ative o JavaScript para carregar o painel. Os dados também estão disponíveis em <a href="data/latest.json">última medição</a>.</p></noscript>
 </main>
 <footer><a class="footer-brand" href="#panorama">MPHI <span>·</span> UIARA</a><p>Modelo Preditivo Hidrológico Uiara<br><span>Fonte operacional: Porto de Manaus · Referência histórica do projeto: Manaus 14990000 — ANA/SGB</span></p><a href="#metodo">Consultar método ↑</a></footer>
-<script src="app.js?v=20261214-fase"></script>
+<script src="app.js?v=20261214-leigo"></script>
 <script src="river-opening.js?v=20261002-rio" defer></script>
 <script src="forecast-archive.js?v=20260930-registros" defer></script>
 </body></html>

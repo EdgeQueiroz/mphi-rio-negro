@@ -86,19 +86,21 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261214-fase/);
+  assert.match(html, /styles\.css\?v=20261214-leigo/);
   assert.match(html, /name="theme-color" content="#eaf5fb"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
     'id="panorama"',
     'class="update-strip"',
+    'class="plain-summary"',
     'class="operational-strip"',
+    'id="projecoes"',
+    'drought-context',
     'class="historic-records"',
-    'class="facts-strip"',
-    'id="projecoes"'
+    'class="facts-strip"'
   ].map(needle => html.indexOf(needle));
   assert.ok(anchors.every(n => n !== -1), 'Expected dashboard sections are present');
-  assert.ok(anchors.every((n,i) => i === 0 || n > anchors[i-1]), 'Historical records must be directly below the current measurement');
+  assert.ok(anchors.every((n,i) => i === 0 || n > anchors[i-1]), 'Plain summary, operation and forecast must precede historical context');
   assert.match(css, /MPHI WATER-BLUE V3/);
   assert.match(css, /--bg:#eaf5fb/);
   assert.match(css, /color-scheme:light/);
@@ -117,6 +119,8 @@ test('water-blue theme and historical records directly after the current gauge',
   assert.match(js, /loadDroughtContext/);
   assert.match(js, /activeIndex/);
   assert.match(js, /Recuperação da vazante/);
+  assert.match(html, /O rio, em linguagem simples/);
+  assert.ok(html.indexOf('id="projecoes"')<html.indexOf('Hoje vs. anos de seca'));
   assert.match(js, /Índice de atenção à '\+activeSignal\.type/);
   assert.match(html, /vigília programada a partir das 07:43/);
   assert.doesNotMatch(html, /programada a partir das 08:00/);

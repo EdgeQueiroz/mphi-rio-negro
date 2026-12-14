@@ -55,14 +55,14 @@ function displayPhase(c,sea){
   return c.phase||'—';
 }
 function activeIndex(c,sea,pk,observed){
-  const droughtComps=[['Posição sazonal',sea.q1&&c.level<sea.q1?2:sea.median&&c.level<sea.median?1:0],['Ritmo recente · 7 leituras',c.avg7<=-12?2:c.avg7<=-8?1:0],['Aceleração · 7 × 15',c.accel_7_15<=-2?2:c.accel_7_15<=-.5?1:0],['Pico antecedente',c.peak<pk.q1?2:c.peak<pk.median?1:0],['Queda desde o pico',c.drawdown>=4?2:c.drawdown>=3?1:0],['Persistência',c.persistence_points??(c.persistence_days>=7?2:0)]];
+  const droughtComps=[['Posição sazonal',sea.q1&&c.level<sea.q1?2:sea.median&&c.level<sea.median?1:0],['Ritmo recente · 7 dias',c.avg7<=-12?2:c.avg7<=-8?1:0],['Aceleração · 7 × 15',c.accel_7_15<=-2?2:c.accel_7_15<=-.5?1:0],['Pico antecedente',c.peak<pk.q1?2:c.peak<pk.median?1:0],['Queda desde o pico',c.drawdown>=4?2:c.drawdown>=3?1:0],['Persistência',c.persistence_points??(c.persistence_days>=7?2:0)]];
   const recent=observed.slice(-8);
   let risingDays=0;
   for(let i=recent.length-1;i>0;i--){if(recent[i].level>recent[i-1].level)risingDays++;else break;}
   const acc=accumulatedMovement(c);
   const floodComps=[
     ['Posição sazonal',c.level>=26?2:sea.median&&c.level>sea.median?1:0],
-    ['Ritmo de subida · 7 leituras',c.avg7>=10?2:c.avg7>=5?1:0],
+    ['Ritmo de subida · 7 dias',c.avg7>=10?2:c.avg7>=5?1:0],
     ['Aceleração · 7 × 15',c.accel_7_15>=2?2:c.accel_7_15>=.5?1:0],
     ['Patamar de cheia',c.level>=28?2:c.level>=27?1:0],
     ['Subida acumulada',acc&&acc.deltaCm>=400?2:acc&&acc.deltaCm>=200?1:0],
@@ -97,6 +97,10 @@ function render(){
   const sea=model.seasonal[c.date.slice(5,7)]||{},pk=model.june_peak_reference;
   activeSignal=activeIndex(c,sea,pk,observed);
   $('phase').textContent=displayPhase(c,sea);
+  const p7summary=model.projections?.['7'];
+  const direction=(c.avg7??0)>0?'está subindo':(c.avg7??0)<0?'está descendo':'está estável';
+  const normalText=sea.median?contextDistance(Math.round((c.level-sea.median)*100),'normal para a época'):'sem referência do mês';
+  $('plainSummaryText').textContent='O Rio Negro está em '+fmt(c.level)+' m e '+direction+' ('+signed(c.delta_cm)+' cm hoje), em '+displayPhase(c,sea).toLowerCase()+'. Ainda está '+normalText+'. '+(p7summary&&Number.isFinite(p7summary.central)?'A previsão central para daqui a 7 dias é '+fmt(p7summary.central)+' m.':'');
   $('statusBadge').textContent=activeSignal.status;$('statusBadge').className='status '+(activeSignal.status==='NORMAL'?'normal':activeSignal.status==='ALTO'?'high':'attention');
   document.querySelector('.outlook-panel').dataset.status=activeSignal.status;
   $('score').textContent=activeSignal.score;$('scoreStatus').textContent=activeSignal.status;
@@ -115,7 +119,7 @@ function render(){
   };
   $('outlookText').textContent=descriptions[activeSignal.status]||'Consulte os critérios que compõem a leitura.';
   $('sourceNote').textContent=model.meta.source_note;
-  $('ratesGrid').innerHTML=[['3 leituras',c.avg3],['7 leituras',c.avg7],['15 leituras',c.avg15],['30 leituras',c.avg30]].map(([n,v])=>`<div class="rate ${v<0?'negative':''}"><span>Média · ${n}</span><b>${signed(v,2)} <small>cm/dia</small></b></div>`).join('');
+  $('ratesGrid').innerHTML=[['últimos 3 dias',c.avg3],['últimos 7 dias',c.avg7],['últimos 15 dias',c.avg15],['últimos 30 dias',c.avg30]].map(([n,v])=>`<div class="rate ${v<0?'negative':''}"><span>Média · ${n}</span><b>${signed(v,2)} <small>cm/dia</small></b></div>`).join('');
   $('scoreComponents').innerHTML=activeSignal.comps.map(([n,p])=>`<div class="component"><span>${n}</span><span class="component-meter" aria-hidden="true"><i class="${p>=1?'active':''}"></i><i class="${p>=2?'active':''}"></i></span><b>${p}/2</b></div>`).join('');
   // Public view displays only MPHI v1.0. Experimental challenger models remain in separate data ledgers.
   $('projectionRows').innerHTML=['7','15','30'].map(days=>{
@@ -125,11 +129,11 @@ function render(){
     const deltaCm=Math.round((p.central-c.level)*100);
     const movement=deltaCm>0?'Subida estimada':deltaCm<0?'Descida estimada':'Estabilidade estimada';
     const direction=deltaCm===0?'sem variação na cota central':`${signed(deltaCm)} cm em relação à medição base`;
-    const lower=Math.min(p.soft,p.stress),upper=Math.max(p.soft,p.stress);
+    const lower=Math.min(p.soft,p.stress,p.central),upper=Math.max(p.soft,p.stress,p.central);
     const envelope=Number.isFinite(lower)&&Number.isFinite(upper)?`${fmt(lower)} a ${fmt(upper)} m`:'ainda não disponível';
-    return `<article class="proj forecast-card"><div class="proj-head"><b>Em ${esc(days)} dias</b><small>${fmtDate(date.toISOString().slice(0,10))}</small></div><div class="central">${fmt(p.central)}<small>m</small></div><span class="proj-label">Cota central prevista · Rio Negro</span><p class="forecast-shift"><strong>${movement}</strong><span>${direction}</span></p><details class="forecast-envelope"><summary>Ver faixa de cenários</summary><p>${envelope}</p><small>Estimativas condicionais, não limites de confiança estatística.</small></details><p class="confidence">Confiança indicativa: ${esc(String(p.confidence||'em avaliação').toLowerCase())}</p></article>`;
+    return `<article class="proj forecast-card"><div class="proj-head"><b>Em ${esc(days)} dias</b><small>${fmtDate(date.toISOString().slice(0,10))}</small></div><div class="central">${fmt(p.central)}<small>m</small></div><span class="proj-label">Cota central prevista · Rio Negro</span><p class="forecast-shift"><strong>${movement}</strong><span>${direction}</span></p><details class="forecast-envelope"><summary>Ver faixa de cenários</summary><p>${envelope}</p><small>Estimativas condicionais, não limites de confiança estatística.</small></details><p class="confidence">Confiança indicativa: ${esc(String(p.confidence||'em avaliação').toLowerCase())} — leia junto da confiabilidade medida abaixo.</p></article>`;
   }).join('');
-  $('seasonCards').innerHTML=Object.entries(model.seasonal).map(([m,s])=>`<div class="season-card ${m===c.date.slice(5,7)?'current':''}"><b>${new Date('2026-'+m+'-15T12:00:00Z').toLocaleDateString('pt-BR',{month:'long'})}</b>${m===c.date.slice(5,7)?'<small>MÊS DA ÚLTIMA MEDIÇÃO</small>':''}<p>1º quartil · ${fmt(s.q1)} m<br>Mediana · ${fmt(s.median)} m</p></div>`).join('');
+  $('seasonCards').innerHTML=Object.entries(model.seasonal).map(([m,s])=>`<div class="season-card ${m===c.date.slice(5,7)?'current':''}"><b>${new Date('2026-'+m+'-15T12:00:00Z').toLocaleDateString('pt-BR',{month:'long'})}</b>${m===c.date.slice(5,7)?'<small>MÊS DA ÚLTIMA MEDIÇÃO</small>':''}<p>Patamar baixo · ${fmt(s.q1)} m<br>Normal para a época · ${fmt(s.median)} m</p></div>`).join('');
   renderDailyReadings(observed,c);
   renderOperational(c,calculated);
   renderFreshness();renderValidation();drawChart();drawProjectionChart();
@@ -157,7 +161,7 @@ function accumulatedLabel(c){
 function contextDistance(cm,reference){
   const abs=Math.abs(cm);
   const amount=abs>=100?fmt(abs/100)+' m':abs+' cm';
-  const prep=/^(mediana|referência)/.test(reference)?'da':/^recorde/.test(reference)?'do':'de';
+  const prep=/^(mediana|referência|normal)/.test(reference)?'do':/^recorde/.test(reference)?'do':'de';
   return cm>0?amount+' acima '+prep+' '+reference:cm<0?amount+' abaixo '+prep+' '+reference:'no mesmo nível '+prep+' '+reference;
 }
 function contextLine(c){
@@ -197,9 +201,9 @@ function renderDroughtContext(c){
   fill('context2023','context2023Detail',droughtContext?.y2023,'2023');
   fill('context2024','context2024Detail',droughtContext?.y2024,'2024');
   $('contextMedian').textContent=sea?fmt(sea.median)+' m':'—';
-  $('contextMedianDetail').textContent=sea?'hoje: '+contextDistance(Math.round((c.level-sea.median)*100),'mediana'):'sem referência do mês';
+  $('contextMedianDetail').textContent=sea?'hoje: '+contextDistance(Math.round((c.level-sea.median)*100),'normal para a época'):'sem referência do mês';
   const aboveRecord=Math.round((minimum.level-12.11)*100);
-  const medianText=sea?contextDistance(Math.round((c.level-sea.median)*100),'mediana do mês'):'sem mediana de referência';
+  const medianText=sea?contextDistance(Math.round((c.level-sea.median)*100),'normal para a época'):'sem mediana de referência';
   $('contextReading').textContent='A mínima observada neste ciclo foi '+fmt(minimum.level)+' m em '+fmtDate(minimum.date)+', '+contextDistance(aboveRecord,'recorde de seca de 2024 (12,11 m)')+'. Hoje o rio está '+medianText+'; o risco principal é uma recuperação lenta reduzir o patamar da próxima cheia.';
 }
 function operationalGuidance(c){
@@ -405,7 +409,7 @@ function drawChart(){
 
 function renderTechnicalMetrics(){
   const metrics=validationData.by_horizon||{};
-  $('technicalMetrics').innerHTML=`<table class="metrics-table"><caption>Validação prospectiva · MPHI v1.0</caption><thead><tr><th scope="col">Horizonte</th><th scope="col">n</th><th scope="col">MAE (cm)</th><th scope="col">Bias (cm)</th><th scope="col">RMSE (cm)</th><th scope="col">Cobertura</th></tr></thead><tbody>${['7','15','30'].map(h=>{const m=metrics[h]||{},n=m.n||0;const cm=k=>n&&Number.isFinite(m[k])?fmt(m[k]*100,1):'—';return `<tr><td>+${h} dias</td><td>${n}</td><td>${cm('mae_m')}</td><td>${cm('bias_m')}</td><td>${cm('rmse_m')}</td><td>${n?fmt(m.envelope_coverage_pct,1)+'%':'—'}</td></tr>`;}).join('')}</tbody></table><p class="metrics-note">Bias = observado − previsto. Cobertura = observações no envelope suave–estresse. n = aferições maduras; ausências não são zero. <a href="#previsoes-preservadas">Previsões congeladas ↓</a></p>`;
+  $('technicalMetrics').innerHTML=`<table class="metrics-table"><caption>Validação prospectiva · MPHI v1.0</caption><thead><tr><th scope="col">Horizonte</th><th scope="col">Comparações</th><th scope="col">Erro médio (cm)</th><th scope="col">Viés (cm)</th><th scope="col">Erro típico alto (cm)</th><th scope="col">Dentro da faixa</th></tr></thead><tbody>${['7','15','30'].map(h=>{const m=metrics[h]||{},n=m.n||0;const cm=k=>n&&Number.isFinite(m[k])?fmt(m[k]*100,1):'—';return `<tr><td>+${h} dias</td><td>${n}</td><td>${cm('mae_m')}</td><td>${cm('bias_m')}</td><td>${cm('rmse_m')}</td><td>${n?fmt(m.envelope_coverage_pct,1)+'%':'—'}</td></tr>`;}).join('')}</tbody></table><p class="metrics-note">Viés = observado − previsto. “Dentro da faixa” = observações entre os cenários. Ausências não são zero. <a href="#previsoes-preservadas">Previsões congeladas ↓</a></p>`;
 }
 function drawProjectionChart(){
   const canvas=$('projectionChart');if(!canvas||!model)return;
@@ -419,12 +423,12 @@ function drawProjectionChart(){
   const x=d=>pad.l+d/30*(W-pad.l-pad.r),y=v=>pad.t+(max-v)/(max-min)*(H-pad.t-pad.b);
   ctx.clearRect(0,0,W,H);ctx.font='10px system-ui';ctx.strokeStyle='#c0dce9';ctx.fillStyle='#547890';ctx.lineWidth=1;
   for(let v=min;v<=max;v+=Math.max(1,Math.ceil((max-min)/4))){ctx.beginPath();ctx.moveTo(pad.l,y(v));ctx.lineTo(W-pad.r,y(v));ctx.stroke();ctx.fillText(v+' m',2,y(v)+3);}
-  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(x(p.day),y(Math.max(p.soft,p.stress))):ctx.moveTo(x(p.day),y(p.soft)));
-  [...points].reverse().forEach(p=>ctx.lineTo(x(p.day),y(Math.min(p.soft,p.stress))));ctx.closePath();ctx.fillStyle='#167eac20';ctx.fill();
+  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(x(p.day),y(Math.max(p.soft,p.stress,p.central))):ctx.moveTo(x(p.day),y(p.soft)));
+  [...points].reverse().forEach(p=>ctx.lineTo(x(p.day),y(Math.min(p.soft,p.stress,p.central))));ctx.closePath();ctx.fillStyle='#167eac20';ctx.fill();
   for(const key of ['soft','stress','central']){ctx.beginPath();ctx.lineWidth=key==='central'?2:1;ctx.strokeStyle=key==='central'?'#0c709e':'#63a4c4';ctx.setLineDash(key==='central'?[5,4]:[2,4]);points.forEach((p,i)=>i?ctx.lineTo(x(p.day),y(p[key])):ctx.moveTo(x(p.day),y(p[key])));ctx.stroke();}
   ctx.setLineDash([]);ctx.textAlign='center';ctx.font='10px system-ui';
   points.forEach(p=>{ctx.fillStyle='#547890';ctx.fillText(p.day?'+'+p.day+' dias':'Base',x(p.day),H-6);ctx.fillStyle='#167fae';ctx.beginPath();ctx.arc(x(p.day),y(p.central),3,0,Math.PI*2);ctx.fill();});
-  canvas.setAttribute('aria-label','Projeção condicional a partir de '+fmtDate(model.current.date)+'. '+points.slice(1).map(p=>'Em '+p.day+' dias: central '+fmt(p.central)+' m; envelope '+fmt(Math.min(p.soft,p.stress))+' a '+fmt(Math.max(p.soft,p.stress))+' m').join('. ')+'. As linhas apenas conectam os horizontes; não são previsões diárias.');
+  canvas.setAttribute('aria-label','Projeção condicional a partir de '+fmtDate(model.current.date)+'. '+points.slice(1).map(p=>'Em '+p.day+' dias: central '+fmt(p.central)+' m; faixa de cenários '+fmt(Math.min(p.soft,p.stress,p.central))+' a '+fmt(Math.max(p.soft,p.stress,p.central))+' m').join('. ')+'. As linhas apenas conectam os horizontes; não são previsões diárias.');
 }
 
 // Keep the navigation aligned with the section at the top of the viewport.
