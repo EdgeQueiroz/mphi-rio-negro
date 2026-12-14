@@ -44,7 +44,7 @@ function renderFreshness(){
   }else if(checkIsToday){
     label='Aguardando nova medição';note='Porto consultado hoje; última medição disponível em '+fmtDate(c.date)+'.';kind='waiting';
   }else{
-    label='Última medição: '+fmtDate(c.date);note='A consulta de hoje ainda não está confirmada. Agenda diária: 08:00 de Manaus.';kind='waiting';
+    label='Última medição: '+fmtDate(c.date);note='A consulta de hoje ainda não está confirmada. Vigília diária a partir das 07:43 de Manaus.';kind='waiting';
   }
   $('freshnessLabel').textContent=label;$('freshnessNote').textContent=note;$('updateDot').className='update-dot '+kind;
 }
@@ -95,7 +95,77 @@ function render(){
   }).join('');
   $('seasonCards').innerHTML=Object.entries(model.seasonal).map(([m,s])=>`<div class="season-card ${m===c.date.slice(5,7)?'current':''}"><b>${new Date('2026-'+m+'-15T12:00:00Z').toLocaleDateString('pt-BR',{month:'long'})}</b>${m===c.date.slice(5,7)?'<small>MÊS DA ÚLTIMA MEDIÇÃO</small>':''}<p>1º quartil · ${fmt(s.q1)} m<br>Mediana · ${fmt(s.median)} m</p></div>`).join('');
   renderDailyReadings(observed,c);
+  renderOperational(c,calculated);
   renderFreshness();renderValidation();drawChart();drawProjectionChart();
+}
+function operationalGuidance(c){
+  if(c.status==='ALTO')return 'Faixa alta do modelo: acionar a revisão do plano de contingência, validar restrições de navegação, calado, rotas e atracação antes de confirmar operações sensíveis e acompanhar a próxima medição como ponto de decisão.';
+  if(c.status==='ATENÇÃO')return 'Faixa de atenção: revisar calado, rotas, píer e embarcações mais sensíveis, deixar alternativas preparadas e acompanhar a medição diária antes de assumir compromissos que dependam do nível do rio.';
+  return 'Faixa normal do modelo: operação em rotina, mantendo o acompanhamento diário e a conferência dos limiares internos antes de operações sensíveis ao nível do rio.';
+}
+function dailySummary(c,calculated){
+  const p7=model.projections?.['7'];
+  const forecast=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'indisponível';
+  const delta=calculated==null?signed(c.delta_cm)+' cm':signed(calculated,Number.isInteger(calculated)?0:2)+' cm';
+  return `MPHI · Rio Negro — ${fmtDate(c.date)}\nCota no Porto de Manaus: ${fmt(c.level)} m (${delta})\nÍndice de atenção: ${c.score}/12 · ${c.status}\nPrevisão central em 7 dias: ${forecast}\n${operationalGuidance(c)}\nhttps://edgequeiroz.github.io/mphi-rio-negro/`;
+}
+function renderOperational(c,calculated){
+  $('operationalText').textContent=operationalGuidance(c);
+  const p7=model.projections?.['7'];
+  $('dailyCardDate').textContent='Medição de '+fmtDate(c.date)+' · Manaus';
+  $('dailyCardLevel').textContent=fmt(c.level);
+  $('dailyCardDelta').textContent=(calculated==null?signed(c.delta_cm)+' cm':signed(calculated,Number.isInteger(calculated)?0:2)+' cm');
+  $('dailyCardScore').textContent=c.score+'/12 · '+c.status;
+  $('dailyCardForecast').textContent=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—';
+  $('dailyCardPhase').textContent=c.phase||'—';
+  const dailyCard=document.querySelector('.daily-card');
+  if(dailyCard)dailyCard.dataset.status=c.status;
+  const operationalStrip=document.querySelector('.operational-strip');
+  if(operationalStrip)operationalStrip.dataset.status=c.status;
+}
+function setDailyFeedback(text){const el=$('dailyCardFeedback');if(el)el.textContent=text;}
+async function shareDailyCard(){
+  if(!model)return;
+  const text=dailySummary(model.current,model.current.delta_cm);
+  try{
+    if(navigator.share){await navigator.share({title:'MPHI · Rio Negro',text,url:'https://edgequeiroz.github.io/mphi-rio-negro/'});setDailyFeedback('Cartão compartilhado.');}
+    else{await navigator.clipboard.writeText(text);setDailyFeedback('Resumo copiado para compartilhar.');}
+  }catch(e){if(e?.name!=='AbortError')setDailyFeedback('Não foi possível compartilhar agora.');}
+}
+async function copyDailyCard(){
+  if(!model)return;
+  try{await navigator.clipboard.writeText(dailySummary(model.current,model.current.delta_cm));setDailyFeedback('Resumo copiado.');}
+  catch(e){setDailyFeedback('Não foi possível copiar automaticamente.');}
+}
+function downloadDailyCard(){
+  if(!model)return;
+  const c=model.current,p7=model.projections?.['7'];
+  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+  const ctx=canvas.getContext('2d');
+  const grad=ctx.createLinearGradient(0,0,1080,1350);grad.addColorStop(0,'#0d3d52');grad.addColorStop(1,'#126781');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
+  ctx.strokeStyle='rgba(155,221,226,.55)';ctx.lineWidth=5;
+  for(let i=0;i<4;i++){ctx.beginPath();for(let x=0;x<=1080;x+=20){const y=1030+i*62+Math.sin(x/145+i)*24;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}
+  ctx.fillStyle='#9bdde2';ctx.font='700 34px system-ui';ctx.fillText('MPHI · RIO NEGRO',72,96);
+  ctx.fillStyle='#ffffff';ctx.font='600 58px Georgia,serif';ctx.fillText('Cartão do dia',72,176);
+  ctx.font='400 34px system-ui';ctx.fillStyle='#c5dee9';ctx.fillText('Medição de '+fmtDate(c.date)+' · Manaus',72,232);
+  ctx.fillStyle='#ffffff';ctx.font='650 190px system-ui';ctx.fillText(fmt(c.level),64,470);
+  const levelWidth=ctx.measureText(fmt(c.level)).width;
+  ctx.font='500 54px system-ui';ctx.fillText('m',84+levelWidth,470);
+  const rows=[['Variação',signed(c.delta_cm)+' cm'],['Índice de atenção',c.score+'/12 · '+c.status],['Previsão em 7 dias',p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—'],['Fase',c.phase||'—']];
+  rows.forEach(([label,value],i)=>{
+    const y=590+i*118;
+    ctx.fillStyle='#9bdde2';ctx.font='700 27px system-ui';ctx.fillText(label.toUpperCase(),72,y);
+    ctx.fillStyle='#ffffff';ctx.font='600 46px system-ui';ctx.fillText(value,72,y+54);
+  });
+  ctx.fillStyle='#c5dee9';ctx.font='400 29px system-ui';
+  ctx.fillText('Fonte: Porto de Manaus · MPHI v1.0',72,1242);
+  ctx.fillText('edgequeiroz.github.io/mphi-rio-negro',72,1290);
+  const link=document.createElement('a');
+  link.download='mphi-rio-negro-'+c.date+'.png';
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+  setDailyFeedback('Imagem do cartão gerada.');
 }
 function renderDailyReadings(observed, current){
   const levels=new Map(observed.map(row=>[row.date,row.level]));
@@ -251,6 +321,9 @@ let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(model){drawChart();drawProjectionChart();}},120);});
 document.querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>{chartRange=button.dataset.range;document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));if(model)drawChart();}));
 $('retryBtn').addEventListener('click',load);
+$('shareDailyCard')?.addEventListener('click',shareDailyCard);
+$('copyDailyCard')?.addEventListener('click',copyDailyCard);
+$('downloadDailyCard')?.addEventListener('click',downloadDailyCard);
 // Reads the already-published snapshot; never manufactures a collection timestamp.
 setInterval(()=>{if(!document.hidden)load();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});

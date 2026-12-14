@@ -83,12 +83,13 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261210-painel/);
+  assert.match(html, /styles\.css\?v=20261214-operacional/);
   assert.match(html, /name="theme-color" content="#eaf5fb"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
     'id="panorama"',
     'class="update-strip"',
+    'class="operational-strip"',
     'class="historic-records"',
     'class="facts-strip"',
     'id="projecoes"'
@@ -102,4 +103,8 @@ test('water-blue theme and historical records directly after the current gauge',
   assert.match(css, /\.historic-records\{/);
   assert.match(js, /ctx\.strokeStyle='#c0dce9'/);
   assert.match(js, /ctx\.fillStyle='#547890'/);
+  assert.match(html, /O que isso significa para a operação/);
+  assert.match(html, /id="downloadDailyCard"/);
+  assert.match(html, /vigília programada a partir das 07:43/);
+  assert.doesNotMatch(html, /programada a partir das 08:00/);
 });

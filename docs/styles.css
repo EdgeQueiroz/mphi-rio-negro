@@ -792,3 +792,27 @@ section[id] { scroll-margin-top: 10px; }
   .site-header { position: static; }
   html { scroll-padding-top: 8px; }
 }
+
+/* Leitura operacional e cartão diário */
+.operational-strip{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:clamp(18px,3vw,42px);align-items:stretch;margin:0 0 24px;padding:clamp(20px,2.7vw,34px);background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
+.operational-copy h2{font:normal clamp(26px,2.7vw,38px)/1.13 var(--display);letter-spacing:-.045em;color:var(--ink);margin:0 0 14px}
+.operational-copy #operationalText{font-size:17px;line-height:1.65;color:#234e6b;max-width:62ch}
+.operational-note{font-size:12px;line-height:1.6;color:#5b7482;max-width:68ch;margin-top:18px}
+.operational-strip[data-status="ATENÇÃO"]{border-top:4px solid #d99a35}
+.operational-strip[data-status="ALTO"]{border-top:4px solid #c65345}
+.daily-card{border-radius:16px;padding:24px;color:#fff;background:linear-gradient(150deg,#0d3d52,#126781);box-shadow:0 14px 34px rgba(13,61,82,.18)}
+.daily-card-kicker{margin:0 0 8px;color:#9bdde2;font-size:11px;font-weight:800;letter-spacing:.16em}
+.daily-card h3{margin:0;font:normal 30px/1.15 var(--display);letter-spacing:-.03em}
+.daily-card-date{margin:8px 0 18px;color:#c5dee9;font-size:13px}
+.daily-card-level{display:flex;align-items:baseline;gap:8px;font-size:72px;font-weight:650;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.daily-card-level small{font-size:28px;color:#c5dee9}
+.daily-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0 18px}
+.daily-card-grid dt{color:#9bdde2;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.daily-card-grid dd{margin:5px 0 0;font-size:17px;font-weight:650}
+.daily-card-source{color:#c5dee9;font-size:12px;margin:0 0 18px}
+.daily-card-actions{display:flex;flex-wrap:wrap;gap:8px}
+.daily-card-actions button{min-height:42px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.1);color:#fff;padding:9px 14px;font-weight:700;cursor:pointer}
+.daily-card-actions button:hover{background:rgba(255,255,255,.2)}
+.daily-card-feedback{min-height:18px;margin:12px 0 0;color:#dff4f7;font-size:12px}
+@media(max-width:820px){.operational-strip{grid-template-columns:1fr}.daily-card-level{font-size:62px}}
+@media print{.daily-card-actions,.daily-card-feedback{display:none}.operational-strip{display:block}.daily-card{margin-top:18px;color:#12394b;background:#fff;border:1px solid var(--rule);box-shadow:none}.daily-card-date,.daily-card-source,.daily-card-level small{color:#456475}}
