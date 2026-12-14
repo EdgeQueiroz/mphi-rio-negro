@@ -13,8 +13,8 @@ test('one public Rio Negro forecast, basin research only behind the scenes', () 
   assert.equal((html.match(/id="projecoes"/g) || []).length, 1);
   assert.equal((html.match(/id="projectionRows"/g) || []).length, 1);
   assert.match(html, /MPHI-PUBLIC-VIEW-V2/);
-  assert.match(html, /MPHI v1\.0 · PREVISÃO PÚBLICA/);
-  assert.match(html, /ainda não alteram a previsão pública MPHI v1\.0/);
+  assert.match(html, /PRAEVIA · PREVISÃO PÚBLICA/);
+  assert.match(html, /ainda não alteram a previsão pública da Praevia/);
   for (const hidden of ['shadowProjectionBlock','shadowProjectionRows','tabatinga.js','id="tabatinga"']) {
     assert.ok(!html.includes(hidden), 'Must not expose: ' + hidden);
   }
@@ -86,7 +86,7 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261214-mutavel/);
+  assert.match(html, /styles\.css\?v=20261214-praevia/);
   assert.match(html, /name="theme-color" content="#eaf5fb"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
@@ -116,6 +116,8 @@ test('water-blue theme and historical records directly after the current gauge',
   assert.match(js, /navigator\.canShare/);
   assert.match(js, /files:\[file\]/);
   assert.match(html, /Hoje vs\. anos de seca/);
+  assert.match(html, /Praevia/);
+  assert.doesNotMatch(html, /Uiara/);
   assert.match(js, /Hoje vs\. anos de cheia/);
   assert.match(js, /loadDroughtContext/);
   assert.match(js, /activeIndex/);

@@ -1,4 +1,4 @@
-# MPHI — Modelo Preditivo Hidrológico Uiara
+# Praevia — inteligência hidrológica preditiva do Rio Negro
 
 Painel operacional para acompanhamento e projeção do nível do Rio Negro em Manaus, com foco em comportamento do rio, tendência, velocidade de vazante/enchente, aceleração, drawdown, posição sazonal, persistência e projeções de 7, 15 e 30 dias.
 

@@ -232,7 +232,7 @@ function dailySummary(c,calculated){
   const p7=model.projections?.['7'];
   const forecast=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'indisponível';
   const delta=calculated==null?signed(c.delta_cm)+' cm':signed(calculated,Number.isInteger(calculated)?0:2)+' cm';
-  return `MPHI · Rio Negro — ${fmtDate(c.date)}\nCota no Porto de Manaus: ${fmt(c.level)} m (${delta})\nAcumulado desde a virada: ${accumulatedLabel(c)}\nContexto: ${contextLine(c)}\nÍndice de atenção à ${activeSignal?.type||'seca'}: ${activeSignal?.score??c.score}/12 · ${activeSignal?.status||c.status}\nPrevisão central em 7 dias: ${forecast}\n${operationalGuidance(c)}\nhttps://edgequeiroz.github.io/mphi-rio-negro/`;
+  return `Praevia · Rio Negro — ${fmtDate(c.date)}\nCota no Porto de Manaus: ${fmt(c.level)} m (${delta})\nAcumulado desde a virada: ${accumulatedLabel(c)}\nContexto: ${contextLine(c)}\nÍndice de atenção à ${activeSignal?.type||'seca'}: ${activeSignal?.score??c.score}/12 · ${activeSignal?.status||c.status}\nPrevisão central em 7 dias: ${forecast}\n${operationalGuidance(c)}\nhttps://edgequeiroz.github.io/mphi-rio-negro/`;
 }
 function renderOperational(c,calculated){
   $('operationalText').textContent=operationalGuidance(c);
@@ -264,7 +264,7 @@ function dailyCardCanvas(){
   ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1350);
   ctx.strokeStyle='rgba(155,221,226,.55)';ctx.lineWidth=5;
   for(let i=0;i<4;i++){ctx.beginPath();for(let x=0;x<=1080;x+=20){const y=1030+i*62+Math.sin(x/145+i)*24;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();}
-  ctx.fillStyle='#9bdde2';ctx.font='700 34px system-ui';ctx.fillText('MPHI · RIO NEGRO',72,96);
+  ctx.fillStyle='#9bdde2';ctx.font='700 34px system-ui';ctx.fillText('PRAEVIA · RIO NEGRO',72,96);
   ctx.fillStyle='#ffffff';ctx.font='600 58px Georgia,serif';ctx.fillText('Cartão do dia',72,176);
   ctx.font='400 34px system-ui';ctx.fillStyle='#c5dee9';ctx.fillText('Medição de '+fmtDate(c.date)+' · Manaus',72,232);
   ctx.fillStyle='#ffffff';ctx.font='650 190px system-ui';ctx.fillText(fmt(c.level),64,470);
@@ -279,7 +279,7 @@ function dailyCardCanvas(){
   ctx.fillStyle='#ffffff';ctx.font='600 31px system-ui';
   ctx.fillText(contextLine(c),72,1204);
   ctx.fillStyle='#c5dee9';ctx.font='400 29px system-ui';
-  ctx.fillText('Fonte: Porto de Manaus · MPHI v1.0',72,1262);
+  ctx.fillText('Fonte: Porto de Manaus · Praevia',72,1262);
   return canvas;
 }
 function dailyCardBlob(){
@@ -421,7 +421,7 @@ function drawChart(){
 
 function renderTechnicalMetrics(){
   const metrics=validationData.by_horizon||{};
-  $('technicalMetrics').innerHTML=`<table class="metrics-table"><caption>Validação prospectiva · MPHI v1.0</caption><thead><tr><th scope="col">Horizonte</th><th scope="col">Comparações</th><th scope="col">Erro médio (cm)</th><th scope="col">Viés (cm)</th><th scope="col">Erro típico alto (cm)</th><th scope="col">Dentro da faixa</th></tr></thead><tbody>${['7','15','30'].map(h=>{const m=metrics[h]||{},n=m.n||0;const cm=k=>n&&Number.isFinite(m[k])?fmt(m[k]*100,1):'—';return `<tr><td>+${h} dias</td><td>${n}</td><td>${cm('mae_m')}</td><td>${cm('bias_m')}</td><td>${cm('rmse_m')}</td><td>${n?fmt(m.envelope_coverage_pct,1)+'%':'—'}</td></tr>`;}).join('')}</tbody></table><p class="metrics-note">Viés = observado − previsto. “Dentro da faixa” = observações entre os cenários. Ausências não são zero. <a href="#previsoes-preservadas">Previsões congeladas ↓</a></p>`;
+  $('technicalMetrics').innerHTML=`<table class="metrics-table"><caption>Validação prospectiva · Praevia</caption><thead><tr><th scope="col">Horizonte</th><th scope="col">Comparações</th><th scope="col">Erro médio (cm)</th><th scope="col">Viés (cm)</th><th scope="col">Erro típico alto (cm)</th><th scope="col">Dentro da faixa</th></tr></thead><tbody>${['7','15','30'].map(h=>{const m=metrics[h]||{},n=m.n||0;const cm=k=>n&&Number.isFinite(m[k])?fmt(m[k]*100,1):'—';return `<tr><td>+${h} dias</td><td>${n}</td><td>${cm('mae_m')}</td><td>${cm('bias_m')}</td><td>${cm('rmse_m')}</td><td>${n?fmt(m.envelope_coverage_pct,1)+'%':'—'}</td></tr>`;}).join('')}</tbody></table><p class="metrics-note">Viés = observado − previsto. “Dentro da faixa” = observações entre os cenários. Ausências não são zero. <a href="#previsoes-preservadas">Previsões congeladas ↓</a></p>`;
 }
 function drawProjectionChart(){
   const canvas=$('projectionChart');if(!canvas||!model)return;
