@@ -86,7 +86,7 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261214-contexto2/);
+  assert.match(html, /styles\.css\?v=20261214-indice/);
   assert.match(html, /name="theme-color" content="#eaf5fb"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
@@ -115,6 +115,7 @@ test('water-blue theme and historical records directly after the current gauge',
   assert.match(js, /files:\[file\]/);
   assert.match(html, /Hoje vs\. anos de seca/);
   assert.match(js, /loadDroughtContext/);
+  assert.match(js, /Índice de atenção à seca/);
   assert.match(html, /vigília programada a partir das 07:43/);
   assert.doesNotMatch(html, /programada a partir das 08:00/);
 });

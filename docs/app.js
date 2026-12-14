@@ -74,7 +74,13 @@ function render(){
   $('score').textContent=c.score;$('scoreStatus').textContent=c.status;
   $('scoreMeter').innerHTML=Array.from({length:12},(_,i)=>`<i class="${i<c.score?'active':''}" aria-hidden="true"></i>`).join('');
   $('scoreMeter').setAttribute('aria-label',`Pontuação ${c.score} de 12. ${c.status}.`);
-  const descriptions={NORMAL:'Os indicadores estão na faixa normal do modelo. Acompanhe a evolução das próximas medições.',ATENÇÃO:'A dinâmica do rio exige acompanhamento. O sinal é preditivo e não confirma seca severa.',ALTO:'Os indicadores atingiram a faixa alta do modelo. O sinal exige atenção e não confirma seca severa.'};
+  $('signalTitle').textContent='Índice de atenção à seca';
+  const rising=(c.avg7??0)>0;
+  const descriptions={
+    NORMAL:'Os indicadores de seca estão na faixa normal do modelo. Acompanhe a evolução das próximas medições.',
+    ATENÇÃO:rising?'O rio está em recuperação, mas o índice segue em atenção pelo nível ainda abaixo do normal e pela persistência do sinal. Ele mede o legado da vazante — não é um índice de cheia.':'A dinâmica de vazante exige acompanhamento. O sinal é preditivo e não confirma seca severa.',
+    ALTO:rising?'Mesmo com o rio subindo, os indicadores de seca seguem altos pelo patamar e pela persistência. Este índice não mede risco de cheia.':'Os indicadores de seca atingiram a faixa alta do modelo. O sinal exige atenção e não confirma seca severa.'
+  };
   $('outlookText').textContent=descriptions[c.status]||'Consulte os critérios que compõem a leitura.';
   $('sourceNote').textContent=model.meta.source_note;
   $('ratesGrid').innerHTML=[['3 leituras',c.avg3],['7 leituras',c.avg7],['15 leituras',c.avg15],['30 leituras',c.avg30]].map(([n,v])=>`<div class="rate ${v<0?'negative':''}"><span>Média · ${n}</span><b>${signed(v,2)} <small>cm/dia</small></b></div>`).join('');
