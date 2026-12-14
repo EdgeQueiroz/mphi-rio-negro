@@ -48,6 +48,12 @@ function renderFreshness(){
   }
   $('freshnessLabel').textContent=label;$('freshnessNote').textContent=note;$('updateDot').className='update-dot '+kind;
 }
+function displayPhase(c,sea){
+  const rising=(c.avg7??0)>0;
+  if(rising&&sea?.median&&c.level<sea.median)return 'Recuperação da vazante';
+  if(!rising&&sea?.median&&c.level>sea.median)return 'Recuo da cheia';
+  return c.phase||'—';
+}
 function activeIndex(c,sea,pk,observed){
   const droughtComps=[['Posição sazonal',sea.q1&&c.level<sea.q1?2:sea.median&&c.level<sea.median?1:0],['Ritmo recente · 7 leituras',c.avg7<=-12?2:c.avg7<=-8?1:0],['Aceleração · 7 × 15',c.accel_7_15<=-2?2:c.accel_7_15<=-.5?1:0],['Pico antecedente',c.peak<pk.q1?2:c.peak<pk.median?1:0],['Queda desde o pico',c.drawdown>=4?2:c.drawdown>=3?1:0],['Persistência',c.persistence_points??(c.persistence_days>=7?2:0)]];
   const recent=observed.slice(-8);
@@ -84,12 +90,13 @@ function render(){
   interval.hidden=!validChange&&!discrepancy;
   interval.textContent=validChange?`Desde a medição que estava no painel: ${signed(change.change_cm)} cm em ${change.elapsed_days} dias (${fmtDate(change.from_date)} → ${fmtDate(change.to_date)}). Média do intervalo: ${signed(change.average_cm_per_day,2)} cm/dia; não representa uma medição de cada dia.`:'';
   if(discrepancy)interval.textContent+=' Diferença detectada: o Porto informa '+signed(c.delta_cm)+' cm; a diferença entre as cotas é '+signed(calculated,2)+' cm. O indicador acima usa as cotas.';
-  $('phase').textContent=c.phase;$('peak').textContent=fmt(c.peak)+' m';$('peakDate').textContent=fmtDate(c.peak_date);
+  $('peak').textContent=fmt(c.peak)+' m';$('peakDate').textContent=fmtDate(c.peak_date);
   $('drawdown').textContent=fmt(c.drawdown)+' m';$('persistDays').textContent=c.persistence_days;
   $('observationInfo').textContent='Medição de '+fmtDate(c.date)+' · Porto de Manaus';
   $('projectionBase').textContent='Calculada a partir da medição de '+fmtDate(c.date)+'. Os prazos partem dessa data.';
   const sea=model.seasonal[c.date.slice(5,7)]||{},pk=model.june_peak_reference;
   activeSignal=activeIndex(c,sea,pk,observed);
+  $('phase').textContent=displayPhase(c,sea);
   $('statusBadge').textContent=activeSignal.status;$('statusBadge').className='status '+(activeSignal.status==='NORMAL'?'normal':activeSignal.status==='ALTO'?'high':'attention');
   document.querySelector('.outlook-panel').dataset.status=activeSignal.status;
   $('score').textContent=activeSignal.score;$('scoreStatus').textContent=activeSignal.status;
@@ -222,7 +229,7 @@ function renderOperational(c,calculated){
   $('dailyCardScoreLabel').textContent='Índice · '+(activeSignal?.type||'seca');
   $('dailyCardScore').textContent=(activeSignal?.score??c.score)+'/12 · '+(activeSignal?.status||c.status);
   $('dailyCardForecast').textContent=p7&&Number.isFinite(p7.central)?fmt(p7.central)+' m':'—';
-  $('dailyCardPhase').textContent=c.phase||'—';
+  $('dailyCardPhase').textContent=displayPhase(c,model.seasonal[c.date.slice(5,7)]||{});
   $('dailyCardAccumulated').textContent=accumulatedLabel(c);
   $('dailyCardContext').textContent=contextLine(c);
   renderDroughtContext(c);
