@@ -2,19 +2,19 @@
   "meta": {
     "model": "MPHI v1.0",
     "title": "Painel Rio Negro — MPHI",
-    "updated_at": "2026-12-14T07:50:50-04:00",
+    "updated_at": "2026-12-15T07:16:22-04:00",
     "timezone": "America/Manaus",
     "source_status": "ok",
     "source_note": "Atualização automática concluída a partir do Porto de Manaus, com recuperação das medições disponíveis do mês atual e anterior.",
-    "last_score_date": "2026-12-14",
+    "last_score_date": "2026-12-15",
     "change_since_previous_publication": {
-      "from_date": "2026-12-11",
-      "to_date": "2026-12-14",
-      "from_level_m": 16.06,
-      "to_level_m": 16.41,
-      "elapsed_days": 3,
-      "change_cm": 35.0,
-      "average_cm_per_day": 11.67,
+      "from_date": "2026-12-14",
+      "to_date": "2026-12-15",
+      "from_level_m": 16.41,
+      "to_level_m": 16.48,
+      "elapsed_days": 1,
+      "change_cm": 7.0,
+      "average_cm_per_day": 7.0,
       "note": "Diferença entre cotas publicadas; a média do intervalo não cria medições diárias."
     }
   },
@@ -73,41 +73,41 @@
     "median": 27.94
   },
   "current": {
-    "date": "2026-12-14",
-    "level": 16.41,
-    "delta_cm": 13.0,
+    "date": "2026-12-15",
+    "level": 16.48,
+    "delta_cm": 7.0,
     "phase": "Enchente",
     "peak": 28.51,
     "peak_date": "2026-06-21",
-    "drawdown": 12.1,
-    "avg3": 11.67,
-    "avg7": 7.86,
-    "avg15": 3.47,
-    "avg30": 0.4,
-    "accel_7_15": 4.39,
+    "drawdown": 12.03,
+    "avg3": 10.67,
+    "avg7": 8.29,
+    "avg15": 3.93,
+    "avg30": 0.83,
+    "accel_7_15": 4.36,
     "base_score": 4,
-    "persistence_days": 120,
+    "persistence_days": 121,
     "persistence_points": 2,
     "score": 6,
     "status": "ATENÇÃO"
   },
   "projections": {
     "7": {
-      "soft": 16.44,
-      "central": 16.81,
-      "stress": 16.65,
+      "soft": 16.54,
+      "central": 16.91,
+      "stress": 16.76,
       "confidence": "Média"
     },
     "15": {
-      "soft": 16.47,
-      "central": 17.26,
-      "stress": 16.93,
+      "soft": 16.6,
+      "central": 17.4,
+      "stress": 17.07,
       "confidence": "Média-baixa"
     },
     "30": {
-      "soft": 16.53,
-      "central": 18.11,
-      "stress": 17.45,
+      "soft": 16.73,
+      "central": 18.31,
+      "stress": 17.66,
       "confidence": "Baixa"
     }
   },
@@ -1292,6 +1292,12 @@
       "date": "2026-12-14",
       "level": 16.41,
       "delta_cm": 13.0,
+      "source": "Porto de Manaus"
+    },
+    {
+      "date": "2026-12-15",
+      "level": 16.48,
+      "delta_cm": 7.0,
       "source": "Porto de Manaus"
     }
   ],
