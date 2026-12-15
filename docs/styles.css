@@ -835,3 +835,25 @@ section[id] { scroll-margin-top: 10px; }
 .plain-summary .eyebrow{color:#9bdde2}
 .plain-summary h2{margin:4px 0 10px}
 .plain-summary p:last-child{font-size:19px;line-height:1.65;margin:0}
+
+/* Pergunta pro rio */
+.river-chat{margin:0 0 24px;padding:clamp(20px,2.7vw,34px);background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
+.river-chat h2{margin:4px 0 8px}
+.river-chat-intro{margin:0 0 18px;color:#456475;line-height:1.55}
+.river-chat-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.river-chat-suggestions button,.river-chat-controls button{min-height:44px;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+.river-chat-suggestions button{border:1px solid #9fc6d8;background:#eaf5fb;color:#0d4d6b}
+.river-chat-suggestions button:hover{background:#d9edf7}
+.river-chat-form label{display:block;margin:0 0 8px;font-weight:750;color:#12394b}
+.river-chat-controls{display:flex;gap:10px}
+.river-chat-controls input{flex:1;min-width:0;min-height:48px;border:1px solid #9fc6d8;border-radius:12px;padding:12px 14px;font:inherit;color:#12394b;background:#fff}
+.river-chat-controls input:focus{outline:3px solid rgba(22,126,172,.25);border-color:#167eac}
+.river-chat-controls button{border:0;background:#0d5f82;color:#fff}
+.river-chat-controls button:disabled{opacity:.55;cursor:wait}
+.river-chat-form small{display:block;margin-top:6px;color:#6b8798}
+.river-chat-answer{margin-top:18px;padding:18px;border-left:4px solid #167eac;border-radius:0 12px 12px 0;background:#eef7fb;color:#12394b;font-size:17px;line-height:1.65;white-space:pre-wrap}
+.river-chat-answer[data-state="error"]{border-left-color:#c65345;background:#fdf0ee}
+.river-chat-answer[data-state="loading"]{color:#456475}
+.river-chat-note{margin:12px 0 0;color:#6b8798;font-size:13px;line-height:1.5}
+@media(max-width:640px){.river-chat-controls{flex-direction:column}.river-chat-controls button{width:100%}.river-chat-suggestions button{flex:1 1 100%;text-align:left}}
+@media print{.river-chat{display:none}}

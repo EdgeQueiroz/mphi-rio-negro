@@ -1,0 +1,8 @@
+name = "praevia-pergunta-pro-rio"
+main = "index.js"
+compatibility_date = "2026-12-15"
+
+[vars]
+# Confira o identificador exato do modelo barato no AI Studio antes do deploy.
+GEMINI_MODEL = "gemini-4-hydrogen"
+# A chave NÃO vai aqui: cadastre com `wrangler secret put GEMINI_API_KEY`.

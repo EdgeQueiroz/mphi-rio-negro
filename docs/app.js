@@ -138,8 +138,8 @@ function render(){
   renderOperational(c,calculated);
   renderFreshness();renderValidation();drawChart();drawProjectionChart();
 }
-function accumulatedMovement(c){
-  const observed=model.series.filter(x=>Number.isFinite(x.level)&&x.date<=c.date);
+function accumulatedMovement(c,source=model){
+  const observed=source.series.filter(x=>Number.isFinite(x.level)&&x.date<=c.date);
   const cutoff=Date.parse(c.date)-119*86400000;
   const window=observed.filter(x=>Date.parse(x.date)>=cutoff);
   if(!window.length)return null;
@@ -151,8 +151,8 @@ function accumulatedMovement(c){
   const days=Math.round((Date.parse(c.date)-Date.parse(turn.date))/86400000);
   return {rising,extreme,turn,deltaCm,days};
 }
-function accumulatedLabel(c){
-  const a=accumulatedMovement(c);
+function accumulatedLabel(c,source=model){
+  const a=accumulatedMovement(c,source);
   if(!a)return '—';
   const verb=a.deltaCm>0?'subiu':a.deltaCm<0?'caiu':'estável';
   const amount=a.deltaCm===0?'sem variação acumulada':verb+' '+Math.abs(a.deltaCm)+' cm';
@@ -443,6 +443,92 @@ function drawProjectionChart(){
   canvas.setAttribute('aria-label','Projeção condicional a partir de '+fmtDate(model.current.date)+'. '+points.slice(1).map(p=>'Em '+p.day+' dias: central '+fmt(p.central)+' m; faixa de cenários '+fmt(Math.min(p.soft,p.stress,p.central))+' a '+fmt(Math.max(p.soft,p.stress,p.central))+' m').join('. ')+'. As linhas apenas conectam os horizontes; não são previsões diárias.');
 }
 
+
+// Pergunta pro rio — o endpoint é o proxy público; a chave da API fica só no servidor do proxy.
+const PRAEVIA_CHAT_ENDPOINT='https://praevia-pergunta.edney-queiroz.workers.dev';
+function buildRiverChatContext(source=model,signal=activeSignal,history=droughtContext){
+  if(!source?.current)return null;
+  const c=source.current;
+  const sea=source.seasonal?.[c.date.slice(5,7)]||{};
+  const acc=accumulatedMovement(c,source);
+  const forecasts={};
+  for(const days of ['7','15','30']){
+    const p=source.projections?.[days];
+    forecasts['em_'+days+'_dias_m']=p&&Number.isFinite(p.central)?Number(p.central.toFixed(2)):null;
+    forecasts['faixa_'+days+'_dias_m']=p?[Number(Math.min(p.soft,p.stress,p.central).toFixed(2)),Number(Math.max(p.soft,p.stress,p.central).toFixed(2))]:null;
+  }
+  const years=signal?.type==='cheia'?['2021','2022']:['2023','2024'];
+  const historical={};
+  for(const year of years){
+    const value=history?.['y'+year];
+    historical['mesmo_dia_'+year+'_m']=Number.isFinite(value)?Number(value.toFixed(2)):null;
+  }
+  return {
+    fonte:'Praevia — dados publicados do Porto de Manaus',
+    data_medicao:c.date,
+    cota_m:Number(c.level.toFixed(2)),
+    variacao_dia_cm:Number.isFinite(c.delta_cm)?c.delta_cm:null,
+    ritmo_7_dias_cm_dia:Number.isFinite(c.avg7)?Number(c.avg7.toFixed(2)):null,
+    fase:displayPhase(c,sea),
+    indice_tipo:signal?.type||null,
+    indice_pontos:signal?.score??null,
+    indice_status:signal?.status||c.status||null,
+    acumulado_desde_virada:acc?accumulatedLabel(c,source):null,
+    normal_epoca_m:Number.isFinite(sea.median)?Number(sea.median.toFixed(2)):null,
+    distancia_normal_cm:Number.isFinite(sea.median)?Math.round((c.level-sea.median)*100):null,
+    previsoes:forecasts,
+    contexto_historico:historical
+  };
+}
+function setRiverChatAnswer(text,state='ready'){
+  const el=$('riverChatAnswer');
+  if(!el)return;
+  el.textContent=text;
+  el.dataset.state=state;
+}
+async function askRiver(question){
+  const clean=String(question||'').trim().slice(0,240);
+  if(!clean){setRiverChatAnswer('Escreva uma pergunta para o rio.','error');return;}
+  if(!PRAEVIA_CHAT_ENDPOINT){
+    setRiverChatAnswer('A conversa está em ativação. Em breve, o rio responde por aqui.','pending');
+    return;
+  }
+  const context=buildRiverChatContext();
+  if(!context){setRiverChatAnswer('Aguarde os dados do rio carregarem e tente de novo.','error');return;}
+  const submit=$('riverChatSubmit');
+  if(submit)submit.disabled=true;
+  setRiverChatAnswer('O rio está pensando…','loading');
+  try{
+    const response=await fetch(PRAEVIA_CHAT_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:clean,context}),
+      signal:AbortSignal.timeout(20000)
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data?.answer)throw new Error('chat unavailable');
+    setRiverChatAnswer(String(data.answer).trim());
+  }catch(e){
+    setRiverChatAnswer('Não consegui responder agora. Tente novamente em instantes.','error');
+  }finally{
+    if(submit)submit.disabled=false;
+  }
+}
+function initRiverChat(){
+  const form=$('riverChatForm'),input=$('riverChatQuestion'),count=$('riverChatCount');
+  if(!form||!input)return;
+  const updateCount=()=>{if(count)count.textContent=String((input.value||'').length);};
+  input.addEventListener('input',updateCount);
+  form.addEventListener('submit',event=>{event.preventDefault();askRiver(input.value);});
+  document.querySelectorAll('[data-river-question]').forEach(button=>button.addEventListener('click',()=>{
+    input.value=button.dataset.riverQuestion||'';
+    updateCount();
+    askRiver(input.value);
+  }));
+  if(!PRAEVIA_CHAT_ENDPOINT)setRiverChatAnswer('A conversa está em ativação. Em breve, o rio responde por aqui.','pending');
+  updateCount();
+}
+
 // Keep the navigation aligned with the section at the top of the viewport.
 const sectionLinks=Array.from(document.querySelectorAll('.site-header nav a'));
 if(sectionLinks.length){
@@ -475,6 +561,7 @@ let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(model){drawChart();drawProjectionChart();}},120);});
 document.querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>{chartRange=button.dataset.range;document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));if(model)drawChart();}));
 $('retryBtn').addEventListener('click',load);
+initRiverChat();
 $('shareDailyCard')?.addEventListener('click',shareDailyCard);
 $('copyDailyCard')?.addEventListener('click',copyDailyCard);
 $('downloadDailyCard')?.addEventListener('click',downloadDailyCard);

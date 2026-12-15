@@ -129,3 +129,70 @@ test('water-blue theme and historical records directly after the current gauge',
   assert.match(html, /vigília programada a partir das 07:43/);
   assert.doesNotMatch(html, /programada a partir das 08:00/);
 });
+
+test('pergunta pro rio: seção presente, endpoint ligado e contexto seca/cheia', async () => {
+  assert.equal((html.match(/class="river-chat"/g) || []).length, 1);
+  assert.ok(html.indexOf('class="plain-summary"') < html.indexOf('class="river-chat"'));
+  assert.ok(html.indexOf('class="river-chat"') < html.indexOf('class="operational-strip"'));
+  assert.equal((html.match(/data-river-question=/g) || []).length, 3);
+  assert.match(html, /id="riverChatQuestion"[^>]*maxlength="240"/);
+  assert.match(html, /id="riverChatAnswer"[^>]*aria-live="polite"/);
+  assert.match(html, /Não substitui avisos da Capitania dos Portos/);
+  assert.match(js, /const PRAEVIA_CHAT_ENDPOINT='https:\/\/praevia-pergunta\.edney-queiroz\.workers\.dev';/);
+  assert.ok(!/AIza[0-9A-Za-z_-]{10,}/.test(js + html), 'Nenhuma chave de API no código público');
+  const worker = fs.readFileSync(path.join(root, 'worker/index.js'), 'utf8');
+  assert.match(worker, /edgequeiroz\.github\.io/);
+  assert.match(worker, /env\.GEMINI_API_KEY/);
+  assert.ok(!/AIza[0-9A-Za-z_-]{10,}/.test(worker), 'Nenhuma chave no worker');
+  assert.ok(fs.existsSync(path.join(root, 'worker/wrangler.toml')));
+  assert.ok(fs.existsSync(path.join(root, 'worker/README.md')));
+
+  const elements = {};
+  const el = id => elements[id] ||= {
+    textContent:'',innerHTML:'',dataset:{},hidden:false,className:'',value:'',
+    addEventListener() {},setAttribute() {},after() {},
+    getContext() {return {};},getBoundingClientRect() {return {width:0,height:0};}
+  };
+  const requests = [];
+  const context = {
+    Date,Intl,Number,Array,Object,Math,Map,Set,
+    document:{
+      hidden:false,getElementById:el,
+      querySelector(selector){return selector==='.outlook-panel'?el('outlook-panel'):null;},
+      querySelectorAll(){return [];},addEventListener(){},createElement(){return el('intervalChange');}
+    },
+    window:{devicePixelRatio:1,addEventListener(){}},
+    fetch: async (uri)=>{requests.push(uri);return {ok:true,json:async()=>String(uri).includes('workers.dev')?{answer:'Ainda estou me recuperando.'}:latest,text:async()=>''};},
+    setInterval(){},setTimeout(){},clearTimeout(){},
+    AbortSignal, console
+  };
+  vm.runInNewContext(js, context, {filename:'docs/app.js'});
+  await new Promise(resolve=>setImmediate(resolve));
+  const before = requests.length;
+  await vm.runInNewContext("askRiver('Você já saiu da seca?')", context);
+  assert.match(el('riverChatAnswer').textContent, /Ainda estou me recuperando/);
+  assert.equal(requests.length, before + 1, 'Endpoint ligado chama o proxy uma vez');
+  assert.equal(requests.at(-1), 'https://praevia-pergunta.edney-queiroz.workers.dev');
+
+  const fixture = (level, avg7, phase) => ({
+    current:{date:'2026-12-15',level,delta_cm:Math.round(avg7),avg7,phase,status:'ATENÇÃO'},
+    seasonal:{'12':{median:19.79,q1:18.64}},
+    projections:{'7':{central:level+0.4,soft:level+0.1,stress:level+0.7},'15':{central:level+0.8,soft:level+0.2,stress:level+1.4},'30':{central:level+1.6,soft:level+0.4,stress:level+2.8}},
+    series:[{date:'2026-12-08',level:level-0.55},{date:'2026-12-15',level}]
+  });
+  context.__seca = fixture(16.41, 13, 'Enchente');
+  context.__cheia = fixture(28.40, 9, 'Enchente');
+  const seca = vm.runInNewContext("buildRiverChatContext(__seca,{type:'seca',score:6,status:'ATENÇÃO'},{y2023:15.78,y2024:15.68})", context);
+  assert.equal(seca.fase, 'Recuperação da vazante');
+  assert.equal(seca.indice_tipo, 'seca');
+  assert.equal(seca.distancia_normal_cm, -338);
+  assert.equal(seca.contexto_historico.mesmo_dia_2023_m, 15.78);
+  assert.equal(seca.previsoes.em_7_dias_m, 16.81);
+  assert.match(seca.acumulado_desde_virada, /subiu 55 cm/);
+  const cheia = vm.runInNewContext("buildRiverChatContext(__cheia,{type:'cheia',score:8,status:'ALTO'},{y2021:29.10,y2022:28.90})", context);
+  assert.equal(cheia.indice_tipo, 'cheia');
+  assert.equal(cheia.indice_status, 'ALTO');
+  assert.ok(cheia.distancia_normal_cm > 0);
+  assert.equal(cheia.contexto_historico.mesmo_dia_2021_m, 29.10);
+  assert.equal(cheia.contexto_historico.mesmo_dia_2023_m, undefined);
+});

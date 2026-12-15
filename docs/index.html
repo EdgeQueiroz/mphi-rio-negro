@@ -66,6 +66,26 @@
     <h2 id="plainSummaryTitle">O rio, em linguagem simples</h2>
     <p id="plainSummaryText">Aguardando a medição para resumir a situação do rio.</p>
   </section>
+  <section class="river-chat" aria-labelledby="riverChatTitle">
+    <p class="eyebrow">PRAEVIA QUE CONVERSA</p>
+    <h2 id="riverChatTitle">Pergunta pro rio</h2>
+    <p class="river-chat-intro">Pergunte em linguagem simples. A resposta usa os dados atuais publicados nesta página.</p>
+    <div class="river-chat-suggestions" aria-label="Perguntas sugeridas">
+      <button type="button" data-river-question="Você já saiu da seca?">Você já saiu da seca?</button>
+      <button type="button" data-river-question="Como você deve estar daqui a 7 dias?">Como você deve estar daqui a 7 dias?</button>
+      <button type="button" data-river-question="Posso ficar tranquilo com a navegação?">Posso ficar tranquilo com a navegação?</button>
+    </div>
+    <form id="riverChatForm" class="river-chat-form">
+      <label for="riverChatQuestion">Sua pergunta para o Rio Negro</label>
+      <div class="river-chat-controls">
+        <input id="riverChatQuestion" name="question" type="text" maxlength="240" autocomplete="off" placeholder="Ex.: você está subindo ou descendo?">
+        <button id="riverChatSubmit" type="submit">Perguntar</button>
+      </div>
+      <small><span id="riverChatCount">0</span>/240 caracteres</small>
+    </form>
+    <div id="riverChatAnswer" class="river-chat-answer" role="status" aria-live="polite">A conversa está em ativação. Em breve, o rio responde por aqui.</div>
+    <p class="river-chat-note">Resposta de apoio, gerada a partir dos dados atuais da Praevia. Não substitui avisos da Capitania dos Portos nem do Porto de Manaus.</p>
+  </section>
   <section class="operational-strip" aria-labelledby="operationalTitle">
     <div class="operational-copy">
       <p class="eyebrow">LEITURA OPERACIONAL</p>
