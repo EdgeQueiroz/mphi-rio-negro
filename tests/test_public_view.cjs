@@ -207,4 +207,17 @@ test('pergunta pro rio: seção presente, endpoint ligado e contexto seca/cheia'
     {anos_registrados:12,maior_cota:{ano:1953,cota_m:25.40},menor_cota:{ano:1902,cota_m:14.10},mediana_m:18.35}
   );
   assert.ok(JSON.stringify(historico).length < 4000, 'Contexto da conversa cabe no limite do Worker');
+
+  const records = {maior_cheia:{data:'2021-06-16',cota_m:30.02},maior_seca:{data:'2024-10-09',cota_m:12.11}};
+  const annualExtremes = {2024:{maxima_m:27.50,minima_m:12.11},2025:{maxima_m:28.10,minima_m:15.20}};
+  context.__records = records;
+  context.__annualExtremes = annualExtremes;
+  const completo = vm.runInNewContext("buildRiverChatContext(__seca,{type:'seca',score:6,status:'ATENÇÃO'},{y2023:16.14,y2024:15.93,sameDay:__sameDay,records:__records,annualExtremes:__annualExtremes})", context);
+  assert.deepEqual(JSON.parse(JSON.stringify(completo.contexto_historico.recordes_gerais)), records);
+  assert.deepEqual(JSON.parse(JSON.stringify(completo.contexto_historico.extremos_anuais_ultimos_10_anos)), annualExtremes);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(completo.ciclo_atual)),
+    {minima:{data:'2026-12-08',cota_m:15.86},maxima:{data:'2026-12-15',cota_m:16.41}}
+  );
+  assert.ok(JSON.stringify(completo).length < 4000, 'Contexto completo cabe no limite do Worker');
 });

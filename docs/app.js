@@ -182,15 +182,33 @@ async function loadDroughtContext(c){
     const suffix=c.date.slice(5);
     const currentYear=Number(c.date.slice(0,4));
     const sameDay={};
+    let highest=null,lowest=null;
+    const annual={};
     for(const row of text.split('\n')){
-      if(row.slice(4,10)!=='-'+suffix)continue;
+      const date=row.slice(0,10);
       const year=Number(row.slice(0,4));
       const value=Number(row.split(',')[1])/100;
-      if(year<currentYear&&Number.isFinite(value))sameDay[year]=value;
+      if(!Number.isFinite(year)||!Number.isFinite(value)||value<=0||date>c.date)continue;
+      if(row.slice(4,10)==='-'+suffix&&year<currentYear)sameDay[year]=value;
+      if(!highest||value>highest.value)highest={date,value};
+      if(!lowest||value<lowest.value)lowest={date,value};
+      if(year<currentYear){
+        const entry=annual[year]||(annual[year]={maxima_m:value,minima_m:value});
+        if(value>entry.maxima_m)entry.maxima_m=value;
+        if(value<entry.minima_m)entry.minima_m=value;
+      }
     }
+    const annualExtremes={};
+    for(const year of Object.keys(annual).map(Number).sort((a,b)=>a-b).slice(-10)){
+      annualExtremes[year]={maxima_m:Number(annual[year].maxima_m.toFixed(2)),minima_m:Number(annual[year].minima_m.toFixed(2))};
+    }
+    const records=highest&&lowest?{
+      maior_cheia:{data:highest.date,cota_m:Number(highest.value.toFixed(2))},
+      maior_seca:{data:lowest.date,cota_m:Number(lowest.value.toFixed(2))}
+    }:null;
     const find=year=>Number.isFinite(sameDay[year])?sameDay[year]:null;
-    droughtContext={y2021:find('2021'),y2022:find('2022'),y2023:find('2023'),y2024:find('2024'),sameDay};
-  }catch(e){droughtContext={y2021:null,y2022:null,y2023:null,y2024:null,sameDay:{}};}
+    droughtContext={y2021:find('2021'),y2022:find('2022'),y2023:find('2023'),y2024:find('2024'),sameDay,records,annualExtremes};
+  }catch(e){droughtContext={y2021:null,y2022:null,y2023:null,y2024:null,sameDay:{},records:null,annualExtremes:{}};}
   renderDroughtContext(c);
   const el=document.getElementById('dailyCardContext');
   if(el)el.textContent=contextLine(c);
@@ -490,6 +508,20 @@ function buildRiverChatContext(source=model,signal=activeSignal,history=droughtC
       mediana_m:Number(median.toFixed(2))
     };
   }
+  if(history?.records)historical.recordes_gerais=history.records;
+  if(history?.annualExtremes&&Object.keys(history.annualExtremes).length){
+    historical.extremos_anuais_ultimos_10_anos=history.annualExtremes;
+  }
+  const observed=(source.series||[]).filter(x=>Number.isFinite(x.level));
+  let cycle=null;
+  if(observed.length){
+    const minimum=observed.reduce((best,x)=>x.level<best.level?x:best,observed[0]);
+    const maximum=observed.reduce((best,x)=>x.level>best.level?x:best,observed[0]);
+    cycle={
+      minima:{data:minimum.date,cota_m:Number(minimum.level.toFixed(2))},
+      maxima:{data:maximum.date,cota_m:Number(maximum.level.toFixed(2))}
+    };
+  }
   return {
     fonte:'Praevia — dados publicados do Porto de Manaus',
     data_medicao:c.date,
@@ -504,6 +536,7 @@ function buildRiverChatContext(source=model,signal=activeSignal,history=droughtC
     normal_epoca_m:Number.isFinite(sea.median)?Number(sea.median.toFixed(2)):null,
     distancia_normal_cm:Number.isFinite(sea.median)?Math.round((c.level-sea.median)*100):null,
     previsoes:forecasts,
+    ciclo_atual:cycle,
     contexto_historico:historical
   };
 }
