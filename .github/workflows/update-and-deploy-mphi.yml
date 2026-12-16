@@ -103,6 +103,9 @@ jobs:
       - name: Atualizar modelo hidrológico experimental
         id: hydrologic
         continue-on-error: true
+        env:
+          ANA_API_ID: '53422623000119'
+          ANA_API_PASSWORD: ${{ secrets.ANA_API_PASSWORD }}
         run: python scripts/hydrologic_v2.py
 
       - name: Gerar leitura de fatores
