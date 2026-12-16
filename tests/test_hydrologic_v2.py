@@ -107,5 +107,90 @@ class HydrologicV2Contracts(unittest.TestCase):
             self.assertGreaterEqual(projection['soft'], projection['central'])
 
 
+class AnaApiMigration(unittest.TestCase):
+    """Nova API HidroWebService: parsing defensivo e fallback ao legado."""
+
+    def test_parse_items_defensive_keys_and_units(self):
+        payload = {'items': [
+            {'codigoEstacao': '14100000', 'dataHora': '2026-12-01 00:00:00', 'cotaAdotada': '1200'},
+            {'CodEstacao': 14100000, 'Data_Leitura': '2026-12-01T12:00:00', 'Nivel': 12.10},
+            {'codigoEstacao': '99999999', 'dataHora': '2026-12-01 00:00:00', 'cota': 999},
+            {'dataHora': '2026-12-02 00:00:00', 'cota': 50},  # ambíguo: descartado
+            {'dataHora': 'lixo', 'cota': 1200},
+        ]}
+        observations = hydro.parse_ana_api_items(payload, '14100000')
+        self.assertEqual([o['level_m'] for o in observations], [12.0, 12.10])
+
+    def test_token_extraction(self):
+        def fake_get(url, headers, params=None):
+            self.assertEqual(headers, {'Identificador': '123', 'Senha': 'x'})
+            return {'status': 'OK', 'items': {'tokenAutenticacao': 'tok', 'validade': '...'}}
+        self.assertEqual(hydro.ana_api_token('123', 'x', http_get=fake_get), 'tok')
+        with self.assertRaises(RuntimeError):
+            hydro.ana_api_token('123', 'x', http_get=lambda *a, **k: {'items': {}})
+
+    def _fake_http(self, fail_codes=()):
+        def fake_get(url, headers, params=None):
+            if url == hydro.ANA_AUTH_URL:
+                return {'items': {'tokenautenticacao': 'tok'}}
+            self.assertEqual(headers['Authorization'], 'Bearer tok')
+            code = params['Código da Estação']
+            if code in fail_codes:
+                raise RuntimeError('api fora do ar')
+            start = date.fromisoformat(params['Data de Busca (yyyy-MM-dd)'])
+            items = [
+                {'dataHora': (start + timedelta(days=i)).isoformat() + ' 12:00:00',
+                 'cota': 1000 + i}
+                for i in range(30)
+            ]
+            return {'items': items}
+        return fake_get
+
+    def _legacy_payload(self, code, start, end):
+        daily = [
+            {'date': (start + timedelta(days=i)).isoformat(), 'level_m': 10.0, 'samples': 24}
+            for i in range((end - start).days + 1)
+        ]
+        return {**hydro.STATIONS[code], 'code': code,
+                'latest_timestamp': end.isoformat() + 'T12:00', 'daily': daily}
+
+    def _collect(self, env, http_get=None):
+        start, end = date(2026, 11, 1), date(2026, 12, 14)
+        original = hydro.fetch_station
+        hydro.fetch_station = lambda session, code, s, e: self._legacy_payload(code, s, e)
+        try:
+            return hydro.collect_stations(None, start, end, env=env, http_get=http_get)
+        finally:
+            hydro.fetch_station = original
+
+    def test_primary_api_and_per_station_fallback(self):
+        payloads, errors, collection = self._collect(
+            {'ANA_API_ID': '53.422.623/0001-19', 'ANA_API_PASSWORD': 'x'},
+            http_get=self._fake_http(fail_codes={'14840000'}),
+        )
+        self.assertEqual(len(payloads), 5)
+        self.assertEqual(errors, {})
+        self.assertEqual(collection['primary'], 'ana_api')
+        self.assertEqual(collection['sources']['14840000'], 'legado')
+        self.assertIn('14840000', collection['fallback_stations'])
+        self.assertTrue(all(s == 'ana_api' for c, s in collection['sources'].items()
+                            if c != '14840000'))
+
+    def test_no_credential_uses_legacy_only(self):
+        payloads, errors, collection = self._collect({})
+        self.assertEqual(len(payloads), 5)
+        self.assertEqual(collection['primary'], 'legado')
+        self.assertTrue(all(s == 'legado' for s in collection['sources'].values()))
+
+    def test_auth_failure_falls_back_to_legacy(self):
+        def boom(*args, **kwargs):
+            raise RuntimeError('401')
+        payloads, errors, collection = self._collect(
+            {'ANA_API_ID': '123', 'ANA_API_PASSWORD': 'x'}, http_get=boom)
+        self.assertEqual(len(payloads), 5)
+        self.assertEqual(collection['primary'], 'legado')
+        self.assertIn('ana_api_auth_error', collection)
+
+
 if __name__ == '__main__':
     unittest.main()

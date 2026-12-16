@@ -6,7 +6,12 @@ from math import sqrt
 from pathlib import Path
 from statistics import median
 import json
+import os
+import re
 import sys
+import unicodedata
+import urllib.parse
+import urllib.request
 import xml.etree.ElementTree as ET
 
 import requests
@@ -20,6 +25,13 @@ BASIN = ROOT / 'docs' / 'data' / 'basin_signals.json'
 LATEST = ROOT / 'docs' / 'data' / 'hydrologic_latest.json'
 LEDGER = ROOT / 'docs' / 'data' / 'hydrologic_ledger.json'
 SOURCE_URL = 'https://telemetriaws1.ana.gov.br/serviceana.asmx/DadosHidrometeorologicos'
+# Nova API HidroWebService (migração do serviço legado, prorrogado até 30/06/2026).
+# Credencial só por ambiente: ANA_API_ID (identificador) e ANA_API_PASSWORD
+# (segredo do GitHub Actions). Sem credencial, a coleta usa o legado.
+ANA_API_BASE = 'https://www.ana.gov.br/hidrowebservice'
+ANA_AUTH_URL = ANA_API_BASE + '/EstacoesTelemetricas/OAUth/v1'
+ANA_SERIES_URL = ANA_API_BASE + '/EstacoesTelemetricas/HidroinfoanaSerieTelemetricaAdotada/v1'
+ANA_RANGE_DAYS = 30  # único 'Range Intervalo de busca' confirmado: DIAS_30
 MODEL_VERSION = 'MPHI v2.0-hydrologic-alpha'
 MIN_STATIONS = 4
 MIN_STATION_DAYS = 30
@@ -99,6 +111,141 @@ def session_with_retries():
     return session
 
 
+def _normalized_key(key):
+    text = unicodedata.normalize('NFKD', str(key))
+    text = ''.join(char for char in text if not unicodedata.combining(char))
+    return re.sub(r'[^a-z0-9]', '', text.lower())
+
+
+def _pick(record, patterns):
+    """Primeiro valor cuja chave normalizada casa com algum padrão (ordem importa)."""
+    normalized = {_normalized_key(key): value for key, value in record.items()}
+    for pattern in patterns:
+        for key, value in normalized.items():
+            if re.search(pattern, key) and value not in (None, ''):
+                return value
+    return None
+
+
+def _parse_api_timestamp(value):
+    text = str(value).strip().replace('T', ' ')
+    for fmt in ('%Y-%m-%d %H:%M:%S', '%Y-%m-%d %H:%M', '%Y-%m-%d',
+                '%d/%m/%Y %H:%M:%S', '%d/%m/%Y %H:%M', '%d/%m/%Y'):
+        try:
+            return datetime.strptime(text[:len(datetime.now().strftime(fmt))], fmt)
+        except ValueError:
+            continue
+    return datetime.fromisoformat(str(value).strip())
+
+
+def parse_ana_api_items(payload, code):
+    """Observações da nova API, de forma defensiva.
+
+    Incerteza registrada: os nomes exatos dos campos da
+    HidroinfoanaSerieTelemetricaAdotada não foram confirmados com uma chamada
+    autenticada. Por isso as chaves são procuradas por padrões
+    (data/hora; cota/nivel) em vez de um nome único, e a unidade da cota é
+    inferida pela magnitude: as estações da bacia ficam entre ~2 e ~20 m,
+    então valor > 60 só pode ser centímetro (convenção ANA) e valor <= 40
+    só pode ser metro; entre 40 e 60 é ambíguo e o registro é descartado.
+    A primeira execução real no Actions deve conferir os campos e, se
+    possível, fixar os nomes aqui.
+    """
+    items = payload.get('items') if isinstance(payload, dict) else payload
+    if isinstance(items, dict):
+        items = items.get('items') or items.get('registros') or [items]
+    if not isinstance(items, list):
+        raise RuntimeError('Resposta da nova API da ANA sem lista de registros.')
+    observations = []
+    for record in items:
+        if not isinstance(record, dict):
+            continue
+        station = _pick(record, [r'cod.*estacao', r'estacao.*cod', r'^cod'])
+        if station is not None and re.sub(r'\D', '', str(station)) not in ('', code):
+            continue
+        raw_time = _pick(record, [r'datahora', r'data.*leitura', r'horario', r'^data'])
+        raw_level = _pick(record, [r'cotaadotada', r'cota', r'nivel'])
+        if raw_time is None or raw_level is None:
+            continue
+        try:
+            timestamp = _parse_api_timestamp(raw_time)
+            level = float(str(raw_level).replace(',', '.'))
+        except (TypeError, ValueError):
+            continue
+        if level > 60:
+            level_m = level / 100
+        elif level <= 40:
+            level_m = level
+        else:
+            continue
+        if not 0 <= level_m <= 40:
+            continue
+        observations.append({'timestamp': timestamp, 'level_m': level_m})
+    observations.sort(key=lambda item: item['timestamp'])
+    if not observations:
+        raise RuntimeError(f'Estação {code} sem cotas na nova API da ANA.')
+    return observations
+
+
+def _ana_http_get_json(url, headers, params=None):
+    if params:
+        url = url + '?' + urllib.parse.urlencode(params)
+    request = urllib.request.Request(url, headers={
+        'User-Agent': 'Praevia/1.0-hydrologic',
+        'Accept': 'application/json',
+        **headers,
+    })
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.loads(response.read().decode('utf-8'))
+
+
+def ana_api_token(identifier, password, http_get=None):
+    http_get = http_get or _ana_http_get_json
+    payload = http_get(ANA_AUTH_URL, {'Identificador': identifier, 'Senha': password})
+    items = payload.get('items') if isinstance(payload, dict) else None
+    token = _pick(items, [r'token']) if isinstance(items, dict) else None
+    if not token:
+        raise RuntimeError('Nova API da ANA não retornou token de autenticação.')
+    return str(token)
+
+
+def fetch_station_ana_api(code, start, end, token, http_get=None):
+    """Mesmo payload de fetch_station, coletado em blocos de DIAS_30."""
+    http_get = http_get or _ana_http_get_json
+    observations = []
+    seen = set()
+    cursor = start
+    while cursor <= end:
+        payload = http_get(
+            ANA_SERIES_URL,
+            {'Authorization': f'Bearer {token}'},
+            params={
+                'Código da Estação': code,
+                'Tipo Filtro Data': 'DATA_LEITURA',
+                'Range Intervalo de busca': f'DIAS_{ANA_RANGE_DAYS}',
+                'Data de Busca (yyyy-MM-dd)': cursor.isoformat(),
+            },
+        )
+        try:
+            block = parse_ana_api_items(payload, code)
+        except RuntimeError:
+            block = []
+        for item in block:
+            if start <= item['timestamp'].date() <= end and item['timestamp'] not in seen:
+                seen.add(item['timestamp'])
+                observations.append(item)
+        cursor += timedelta(days=ANA_RANGE_DAYS)
+    observations.sort(key=lambda item: item['timestamp'])
+    if not observations:
+        raise RuntimeError(f'Estação {code} sem cotas na nova API da ANA.')
+    return {
+        **STATIONS[code],
+        'code': code,
+        'latest_timestamp': observations[-1]['timestamp'].isoformat(timespec='minutes'),
+        'daily': aggregate_daily(observations),
+    }
+
+
 def fetch_station(session, code, start, end):
     response = session.get(
         SOURCE_URL,
@@ -118,6 +265,65 @@ def fetch_station(session, code, start, end):
         'latest_timestamp': observations[-1]['timestamp'].isoformat(timespec='minutes'),
         'daily': aggregate_daily(observations),
     }
+
+
+def _validate_payload(payload, end):
+    if len(payload['daily']) < MIN_STATION_DAYS:
+        raise RuntimeError(f'apenas {len(payload["daily"])} dias disponíveis')
+    latest_day = date.fromisoformat(payload['daily'][-1]['date'])
+    if (end - latest_day).days > 1:
+        raise RuntimeError(f'último dado diário em {latest_day.isoformat()}')
+
+
+def collect_stations(session, start, end, env=None, http_get=None):
+    """Nova API como primária (com credencial); legado como fallback por estação.
+
+    Retorna (payloads, errors, collection). Sem ANA_API_PASSWORD/ANA_API_ID,
+    ou se a autenticação/coletada nova falhar numa estação, aquela estação
+    cai para o serviço legado — o schema de saída é o mesmo nos dois caminhos.
+    """
+    env = os.environ if env is None else env
+    identifier = re.sub(r'\D', '', env.get('ANA_API_ID', ''))
+    password = env.get('ANA_API_PASSWORD', '')
+    token = None
+    auth_error = None
+    if identifier and password:
+        try:
+            token = ana_api_token(identifier, password, http_get=http_get)
+        except Exception as exc:  # autenticação falhou: tudo pelo legado
+            auth_error = str(exc)
+    payloads = []
+    errors = {}
+    sources = {}
+    fallback = {}
+    for code in STATIONS:
+        payload = None
+        if token:
+            try:
+                candidate = fetch_station_ana_api(code, start, end, token, http_get=http_get)
+                _validate_payload(candidate, end)
+                payload = candidate
+                sources[code] = 'ana_api'
+            except Exception as exc:
+                fallback[code] = str(exc)
+        if payload is None:
+            try:
+                candidate = fetch_station(session, code, start, end)
+                _validate_payload(candidate, end)
+                payload = candidate
+                sources[code] = 'legado'
+            except Exception as exc:
+                errors[code] = str(exc)
+                continue
+        payloads.append(payload)
+    collection = {
+        'primary': 'ana_api' if token else 'legado',
+        'sources': sources,
+        'fallback_stations': fallback,
+    }
+    if auth_error:
+        collection['ana_api_auth_error'] = auth_error
+    return payloads, errors, collection
 
 
 def as_map(rows, field):
@@ -410,19 +616,7 @@ def main():
     start = date.fromisoformat(earliest) - timedelta(days=8)
     end = date.fromisoformat(issue_date)
     session = session_with_retries()
-    payloads = []
-    errors = {}
-    for code in STATIONS:
-        try:
-            payload = fetch_station(session, code, start, end)
-            if len(payload['daily']) < MIN_STATION_DAYS:
-                raise RuntimeError(f'apenas {len(payload["daily"])} dias disponíveis')
-            latest_day = date.fromisoformat(payload['daily'][-1]['date'])
-            if (end - latest_day).days > 1:
-                raise RuntimeError(f'último dado diário em {latest_day.isoformat()}')
-            payloads.append(payload)
-        except Exception as exc:
-            errors[code] = str(exc)
+    payloads, errors, collection = collect_stations(session, start, end)
     if len(payloads) < MIN_STATIONS:
         raise RuntimeError(
             f'Apenas {len(payloads)} estações utilizáveis; mínimo {MIN_STATIONS}. Falhas: {errors}'
@@ -441,7 +635,8 @@ def main():
         'schema': 'mphi-basin-signals-v1',
         'updated_at': created_at,
         'source': 'ANA/SGB - Serviço de dados hidrometeorológicos telemétricos',
-        'source_url': SOURCE_URL,
+        'source_url': ANA_SERIES_URL if 'ana_api' in collection['sources'].values() else SOURCE_URL,
+        'collection': collection,
         'issue_date': issue_date,
         'usable_station_count': len(payloads),
         'failed_stations': errors,
