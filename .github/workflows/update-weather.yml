@@ -52,7 +52,7 @@ jobs:
         run: python scripts/collect_weather.py
       - name: Garantir isolamento e histórico append-only
         run: |
-          git diff --exit-code -- docs/data/latest.json docs/data/forecast_ledger.json docs/data/validation.json docs/data/hydrologic_latest.json docs/data/hydrologic_ledger.json docs/data/basin_signals.json docs/data/status.json
+          git diff --exit-code -- docs/data/latest.json docs/data/forecast_ledger.json docs/data/validation.json docs/data/hydrologic_latest.json docs/data/hydrologic_ledger.json docs/data/factors_latest.json docs/data/basin_signals.json docs/data/status.json
           python - <<'PY'
           import json, subprocess
           from pathlib import Path
