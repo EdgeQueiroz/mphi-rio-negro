@@ -15,6 +15,7 @@ MANAUS = timezone(timedelta(hours=-4))
 FILES = (
     'latest.json', 'forecast_ledger.json', 'validation.json', 'status.json',
     'basin_signals.json', 'hydrologic_latest.json', 'hydrologic_ledger.json',
+    'factors_latest.json',
 )
 
 

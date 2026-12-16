@@ -834,7 +834,15 @@ section[id] { scroll-margin-top: 10px; }
 .plain-summary{margin:24px 0;padding:24px;border-radius:20px;background:linear-gradient(135deg,#0d3d52,#126781);color:#fff}
 .plain-summary .eyebrow{color:#9bdde2}
 .plain-summary h2{margin:4px 0 10px}
-.plain-summary p:last-child{font-size:19px;line-height:1.65;margin:0}
+.plain-summary #plainSummaryText{font-size:19px;line-height:1.65;margin:0}
+.plain-factors{margin-top:20px;padding-top:16px;border-top:1px solid rgba(155,221,226,.4)}
+.plain-factors h3{margin:0 0 8px;font-size:17px;color:#9bdde2}
+.plain-factors p{font-size:16px;line-height:1.6;margin:0}
+.factors-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.factors-list li{padding:10px 12px;border:1px solid rgba(155,221,226,.35);border-radius:12px;font-size:13px;line-height:1.5;color:#dceef5}
+.factors-list b{color:#fff}
+.factors-source{margin-top:12px!important;font-size:12px!important;line-height:1.55;color:#b9d6e2}
+@media(max-width:760px){.factors-list{grid-template-columns:1fr}}
 
 /* Pergunta pro rio */
 .river-chat{margin:0 0 24px;padding:clamp(20px,2.7vw,34px);background:var(--sheet);border:1px solid var(--rule);border-radius:16px}

@@ -1,0 +1,188 @@
+{
+ "schema": "praevia-fatores-v1",
+ "generated_at": "2026-12-16T09:14:23-04:00",
+ "source": "ANA/SGB - telemetria (basin_signals) + normal sazonal ANA consistida",
+ "source_updated_at": "2026-12-16T09:14:23-04:00",
+ "reference_date": "2026-12-16",
+ "state": "ok",
+ "stations": [
+  {
+   "code": "14100000",
+   "name": "Manacapuru",
+   "river": "Rio Solimões-Amazonas",
+   "role": "remanso",
+   "date": "2026-12-16",
+   "level_m": 7.995,
+   "samples": 38,
+   "change_3d_cm": 61,
+   "change_7d_cm": 109,
+   "change_15d_cm": 125,
+   "change_30d_cm": 107,
+   "tend7_cm_dia": 15.6,
+   "trend": "subindo",
+   "normal": {
+    "q1_m": 9.07,
+    "median_m": 10.64,
+    "q3_m": 11.91,
+    "years": 29,
+    "base_period": [
+     1994,
+     2023
+    ]
+   },
+   "position": "baixa",
+   "anomaly_cm": -265,
+   "age_days": 0,
+   "usable": true,
+   "classe": "misto"
+  },
+  {
+   "code": "14840000",
+   "name": "Moura",
+   "river": "Rio Negro",
+   "role": "baixo curso",
+   "date": "2026-12-16",
+   "level_m": 3.68,
+   "samples": 41,
+   "change_3d_cm": 22,
+   "change_7d_cm": 42,
+   "change_15d_cm": 53,
+   "change_30d_cm": 12,
+   "tend7_cm_dia": 6.0,
+   "trend": "subindo",
+   "normal": {
+    "q1_m": 4.56,
+    "median_m": 5.74,
+    "q3_m": 6.43,
+    "years": 30,
+    "base_period": [
+     1994,
+     2023
+    ]
+   },
+   "position": "baixa",
+   "anomaly_cm": -206,
+   "age_days": 0,
+   "usable": true,
+   "classe": "misto"
+  },
+  {
+   "code": "14480002",
+   "name": "Barcelos",
+   "river": "Rio Negro",
+   "role": "médio curso",
+   "date": "2026-12-16",
+   "level_m": 3.29,
+   "samples": 41,
+   "change_3d_cm": 22,
+   "change_7d_cm": 52,
+   "change_15d_cm": 78,
+   "change_30d_cm": null,
+   "tend7_cm_dia": 7.4,
+   "trend": "subindo",
+   "normal": {
+    "q1_m": 2.87,
+    "median_m": 3.65,
+    "q3_m": 4.24,
+    "years": 30,
+    "base_period": [
+     1994,
+     2023
+    ]
+   },
+   "position": "normal",
+   "anomaly_cm": -36,
+   "age_days": 0,
+   "usable": true,
+   "classe": "favorecendo_subida"
+  },
+  {
+   "code": "14420000",
+   "name": "Serrinha",
+   "river": "Rio Negro",
+   "role": "médio curso",
+   "date": "2026-12-16",
+   "level_m": 6.32,
+   "samples": 39,
+   "change_3d_cm": 16,
+   "change_7d_cm": 75,
+   "change_15d_cm": 146,
+   "change_30d_cm": 108,
+   "tend7_cm_dia": 10.7,
+   "trend": "subindo",
+   "normal": {
+    "q1_m": 5.49,
+    "median_m": 6.22,
+    "q3_m": 6.84,
+    "years": 30,
+    "base_period": [
+     1994,
+     2023
+    ]
+   },
+   "position": "normal",
+   "anomaly_cm": 10,
+   "age_days": 0,
+   "usable": true,
+   "classe": "favorecendo_subida"
+  },
+  {
+   "code": "14330000",
+   "name": "Curicuriari",
+   "river": "Rio Negro",
+   "role": "alto curso",
+   "date": "2026-12-16",
+   "level_m": 9.44,
+   "samples": 40,
+   "change_3d_cm": -4,
+   "change_7d_cm": 53,
+   "change_15d_cm": 205,
+   "change_30d_cm": 167,
+   "tend7_cm_dia": 7.6,
+   "trend": "subindo",
+   "normal": {
+    "q1_m": 8.07,
+    "median_m": 8.94,
+    "q3_m": 9.72,
+    "years": 30,
+    "base_period": [
+     1994,
+     2023
+    ]
+   },
+   "position": "normal",
+   "anomaly_cm": 50,
+   "age_days": 0,
+   "usable": true,
+   "classe": "favorecendo_subida"
+  }
+ ],
+ "missing_stations": [],
+ "fatores": {
+  "leitura": "mista",
+  "agua_de_cima": {
+   "classe": "favorecendo_subida",
+   "estacoes_usaveis": 4,
+   "estacoes_subindo": "4/4",
+   "estacoes_descendo": "0/4",
+   "tend7_mediana_cm_dia": 7.5,
+   "posicao_epoca": "normal na maioria (1 baixa, 0 alta de 4)",
+   "data_mais_antiga": "2026-12-16"
+  },
+  "remanso_solimoes": {
+   "classe": "misto",
+   "data": "2026-12-16",
+   "nivel_m": 7.995,
+   "tend7_cm_dia": 15.6,
+   "change_7d_cm": 109,
+   "posicao_epoca": "baixa",
+   "normal_mediana_m": 10.64,
+   "anomalia_cm": -265
+  },
+  "ritmo_local": {
+   "classe": "subindo_e_acelerando",
+   "tend7_cm_dia": 10.0,
+   "data": "2026-12-16"
+  }
+ }
+}

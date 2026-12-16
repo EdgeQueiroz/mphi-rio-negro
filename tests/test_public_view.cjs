@@ -9,12 +9,17 @@ const js = fs.readFileSync(path.join(root, 'docs/app.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'docs/styles.css'), 'utf8');
 const latest = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/latest.json'), 'utf8'));
 
-test('one public Rio Negro forecast, basin research only behind the scenes', () => {
+test('one public Rio Negro forecast; factors explain, forecast ignores basin', () => {
   assert.equal((html.match(/id="projecoes"/g) || []).length, 1);
   assert.equal((html.match(/id="projectionRows"/g) || []).length, 1);
   assert.match(html, /MPHI-PUBLIC-VIEW-V2/);
   assert.match(html, /PRAEVIA · PREVISÃO PÚBLICA/);
-  assert.match(html, /ainda não alteram a previsão pública da Praevia/);
+  assert.match(html, /explicam o movimento, mas não alteram a previsão pública da Praevia/);
+  assert.match(html, /id="plainFactors"/);
+  assert.match(html, /O que está mexendo com o rio hoje/);
+  assert.ok(js.includes('data/factors_latest.json'));
+  assert.ok(!js.includes('basin_signals'));
+  assert.ok(!js.includes('tabatinga'));
   for (const hidden of ['shadowProjectionBlock','shadowProjectionRows','tabatinga.js','id="tabatinga"']) {
     assert.ok(!html.includes(hidden), 'Must not expose: ' + hidden);
   }
@@ -78,7 +83,8 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
   assert.match(rows.innerHTML,/29\/11\/2026<\/th><td>Sem medição/);
   await new Promise(resolve=>setImmediate(resolve));
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(requests.length,4);
+  assert.equal(requests.length,5);
+  assert.ok(requests.some(u=>u.includes('data/factors_latest.json')));
   assert.ok(requests.some(u=>u.includes("amazon-manaus.csv")));
   assert.ok(requests.every(u=>!/hydrologic_latest|basin_signals|tabatinga/.test(u)));
   assert.equal(el('loadError').hidden,true);
@@ -86,7 +92,7 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261214-pwa/);
+  assert.match(html, /styles\.css\?v=20261216-fatores/);
   assert.match(html, /name="theme-color" content="#081522"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
@@ -134,7 +140,7 @@ test('pergunta pro rio: seção presente, endpoint ligado e contexto seca/cheia'
   assert.equal((html.match(/class="river-chat"/g) || []).length, 1);
   assert.ok(html.indexOf('class="plain-summary"') < html.indexOf('class="river-chat"'));
   assert.ok(html.indexOf('class="river-chat"') < html.indexOf('class="operational-strip"'));
-  assert.equal((html.match(/data-river-question=/g) || []).length, 3);
+  assert.equal((html.match(/data-river-question=/g) || []).length, 4);
   assert.match(html, /id="riverChatQuestion"[^>]*maxlength="240"/);
   assert.match(html, /id="riverChatAnswer"[^>]*aria-live="polite"/);
   assert.match(html, /Não substitui avisos da Capitania dos Portos/);
@@ -228,4 +234,86 @@ test('pergunta pro rio: seção presente, endpoint ligado e contexto seca/cheia'
     {minima:{data:'2026-12-08',cota_m:15.86},maxima:{data:'2026-12-15',cota_m:16.41}}
   );
   assert.ok(JSON.stringify(completo).length < 4000, 'Contexto completo cabe no limite do Worker');
+});
+
+test('leitura de fatores: misto, sem dado some sem buraco e contexto com trava', async () => {
+  const factors = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/factors_latest.json'), 'utf8'));
+  assert.equal(factors.schema, 'praevia-fatores-v1');
+  assert.ok(factors.stations.length >= 4);
+  const elements = {};
+  const el = id => elements[id] ||= {
+    textContent:'',innerHTML:'',dataset:{},hidden:false,className:'',value:'',
+    addEventListener() {},setAttribute() {},after() {},
+    getContext() {return {};},getBoundingClientRect() {return {width:0,height:0};}
+  };
+  const context = {
+    Date,Intl,Number,Array,Object,Math,Map,Set,
+    document:{
+      hidden:false,getElementById:el,
+      querySelector(selector){return selector==='.outlook-panel'?el('outlook-panel'):null;},
+      querySelectorAll(){return [];},addEventListener(){},createElement(){return el('intervalChange');}
+    },
+    window:{devicePixelRatio:1,addEventListener(){}},
+    fetch: async (uri)=>{
+      if(uri.startsWith('data/latest.json'))return {ok:true,json:async()=>latest};
+      if(uri.startsWith('data/factors_latest.json'))return {ok:true,json:async()=>factors};
+      return {ok:false,status:404,json:async()=>null};
+    },
+    setInterval(){},setTimeout(){},clearTimeout(){},
+    AbortSignal, console
+  };
+  vm.runInNewContext(js, context, {filename:'docs/app.js'});
+  await new Promise(resolve=>setImmediate(resolve));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(el('plainFactors').hidden, false, 'Bloco de fatores visível com dado');
+  const text = el('factorsText').textContent;
+  assert.match(text, /Manacapuru/);
+  assert.match(text, /não separam|sinais associados/);
+  assert.doesNotMatch(text, /% da subida|metade da subida/);
+  assert.match(el('factorsList').innerHTML, /Água vindo de cima/);
+  assert.match(el('factorsList').innerHTML, /Remanso do Solimões/);
+  assert.match(el('factorsList').innerHTML, /resultado, não causa/);
+  assert.match(el('factorsSource').textContent, /não mudam a previsão pública/);
+  assert.match(el('factorsSource').textContent, /réguas próprias/);
+
+  // Sem o JSON, o bloco some sem deixar buraco.
+  vm.runInNewContext('factorsData=null;renderFactors();', context);
+  assert.equal(el('plainFactors').hidden, true);
+
+  // Frases dos estados opostos (seca/cheia) e do misto.
+  context.__f = factors;
+  const misto = vm.runInNewContext("backwaterSentence({classe:'misto',nivel_m:8.0,posicao_epoca:'baixa',normal_mediana_m:10.64,change_7d_cm:109},{normal:{base_period:[1994,2023]}})", context);
+  assert.match(misto, /abaixo do normal para a época/);
+  assert.match(misto, /freio está soltando/);
+  assert.doesNotMatch(misto, /dificultando a subida/);
+  const cheia = vm.runInNewContext("backwaterSentence({classe:'misto',nivel_m:19.5,posicao_epoca:'alta',normal_mediana_m:17.2,change_7d_cm:-60},{normal:{base_period:[1994,2023]}})", context);
+  assert.match(cheia, /acima do normal para a época/);
+  assert.match(cheia, /empurrão do remanso está acabando/);
+  const semDado = vm.runInNewContext("backwaterSentence({classe:'sem_dado',data:'2026-12-10'},null)", context);
+  assert.match(semDado, /Sem leitura recente do Solimões em Manacapuru desde 10\/12\/2026/);
+
+  // Bloco no contexto do rio: compacto, com regra embutida.
+  const fixture = {
+    current:{date:'2026-12-16',level:16.64,delta_cm:16,avg7:10,phase:'Enchente',status:'ATENÇÃO'},
+    seasonal:{'12':{median:19.79,q1:18.64}},
+    projections:{'7':{central:17.2,soft:16.9,stress:17.6},'15':{central:17.9,soft:17.1,stress:18.7},'30':{central:18.8,soft:17.6,stress:20.1}},
+    series:[{date:'2026-12-09',level:15.94},{date:'2026-12-16',level:16.64}]
+  };
+  context.__fixture = fixture;
+  const ctx = vm.runInNewContext("buildRiverChatContext(__fixture,{type:'seca',score:6,status:'ATENÇÃO'},{y2023:16.14,y2024:15.93},__f)", context);
+  assert.equal(ctx.fatores.leitura, factors.fatores.leitura);
+  assert.match(ctx.fatores.regra, /não quantificar contribuição/);
+  assert.match(ctx.fatores.regra, /freio soltando/);
+  const blockLen = JSON.stringify(ctx.fatores).length;
+  assert.ok(blockLen < 900, 'Bloco de fatores compacto: ' + blockLen);
+  assert.ok(JSON.stringify(ctx).length < 4000);
+
+  // Pior caso: histórico cheio (1902-2025) + recordes + extremos + fatores.
+  const sameDay = {};
+  for (let year = 1902; year <= 2025; year++) sameDay[year] = 18.5;
+  context.__sameDayFull = sameDay;
+  const worst = vm.runInNewContext("buildRiverChatContext(__fixture,{type:'seca',score:6,status:'ATENÇÃO'},{sameDay:__sameDayFull,records:{maior_cheia:{data:'2021-06-16',cota_m:30.02},maior_seca:{data:'2024-10-09',cota_m:12.11}},annualExtremes:Object.fromEntries(Array.from({length:10},(_,i)=>[2016+i,{maxima_m:28.1,minima_m:15.2}]))},__f)", context);
+  assert.ok(JSON.stringify(worst).length < 4000, 'Trava de teto segura o pior caso: ' + JSON.stringify(worst).length);
+  assert.ok(worst.fatores, 'Fatores degradam antes de sumir');
+  assert.ok(worst.contexto_historico.mesmo_dia_todos_anos_m.includes('2025='));
 });

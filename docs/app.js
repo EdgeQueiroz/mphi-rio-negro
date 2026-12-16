@@ -5,7 +5,7 @@ const fmtTime=s=>s?new Date(s).toLocaleString('pt-BR',{timeZone:'America/Manaus'
 const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const signed=(n,d=0)=>n==null?'—':(n>0?'+':'')+fmt(n,d);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let model=null,droughtContext=null,activeSignal=null,validationData=null,collectionStatus=null,chartRange='30',loading=false;
+let model=null,droughtContext=null,activeSignal=null,validationData=null,collectionStatus=null,factorsData=null,chartRange='30',loading=false;
 const $=id=>document.getElementById(id);
 async function fetchJSON(path,required=true){
   const r=await fetch(path+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
@@ -15,9 +15,9 @@ async function fetchJSON(path,required=true){
 async function load(){
   if(loading)return;loading=true;
   try{
-    const [next,validation,status]=await Promise.all([fetchJSON('data/latest.json'),fetchJSON('data/validation.json',false).catch(()=>null),fetchJSON('data/status.json',false).catch(()=>null)]);
+    const [next,validation,status,factors]=await Promise.all([fetchJSON('data/latest.json'),fetchJSON('data/validation.json',false).catch(()=>null),fetchJSON('data/status.json',false).catch(()=>null),fetchJSON('data/factors_latest.json',false).catch(()=>null)]);
     if(!next?.current?.date||!Number.isFinite(next.current.level)||!Array.isArray(next.series))throw new Error('Dados inválidos');
-    model=next;validationData=validation;collectionStatus=status;
+    model=next;validationData=validation;collectionStatus=status;factorsData=factors?.schema==='praevia-fatores-v1'?factors:null;
     $('loadError').hidden=true;render();
   }catch(e){
     $('loadError').hidden=false;
@@ -101,6 +101,7 @@ function render(){
   const direction=(c.avg7??0)>0?'está subindo':(c.avg7??0)<0?'está descendo':'está estável';
   const normalText=sea.median?contextDistance(Math.round((c.level-sea.median)*100),'normal para a época'):'sem referência do mês';
   $('plainSummaryText').textContent='O Rio Negro está em '+fmt(c.level)+' m e '+direction+' ('+signed(c.delta_cm)+' cm hoje), em '+displayPhase(c,sea).toLowerCase()+'. Ainda está '+normalText+'. '+(p7summary&&Number.isFinite(p7summary.central)?'A previsão central para daqui a 7 dias é '+fmt(p7summary.central)+' m.':'');
+  renderFactors();
   $('statusBadge').textContent=activeSignal.status;$('statusBadge').className='status '+(activeSignal.status==='NORMAL'?'normal':activeSignal.status==='ALTO'?'high':'attention');
   document.querySelector('.outlook-panel').dataset.status=activeSignal.status;
   $('score').textContent=activeSignal.score;$('scoreStatus').textContent=activeSignal.status;
@@ -467,9 +468,80 @@ function drawProjectionChart(){
 }
 
 
+// Leitura de fatores — sinais associados, nunca causa medida nem score novo.
+// Quem classifica é scripts/build_factors.py; aqui só verbalizamos o JSON.
+const FACTOR_CLASS_LABEL={favorecendo_subida:'favorecendo a subida',dificultando_subida:'dificultando a subida',neutro:'neutro',misto:'misto',sem_dado:'sem dado recente',subindo:'subindo',subindo_e_acelerando:'subindo e acelerando',descendo:'descendo',descendo_e_acelerando:'descendo e acelerando',estavel:'estável'};
+function factorPositionClause(posicao){
+  if(!posicao)return 'ainda não comparo essas estações com o normal da época delas, então leio só a direção';
+  if(posicao.startsWith('baixa'))return 'embora a maioria ainda esteja baixa para a época';
+  if(posicao.startsWith('alta'))return 'com a maioria alta para a época';
+  return 'com a maioria dentro do normal para a época';
+}
+function upstreamSentence(f){
+  if(!f||f.classe==='sem_dado')return 'Sem leitura recente das estações do alto e médio Negro; a leitura de hoje usa só os demais fatores.';
+  const ritmo=f.tend7_mediana_cm_dia==null?'':' (ritmo mediano de '+signed(f.tend7_mediana_cm_dia,1)+' cm/dia)';
+  const posicao=', '+factorPositionClause(f.posicao_epoca);
+  if(f.classe==='favorecendo_subida')return 'A água que vem de cima está ajudando: '+f.estacoes_subindo+' estações do alto e médio Negro subindo na última semana'+ritmo+posicao+'.';
+  if(f.classe==='dificultando_subida')return 'A água que vem de cima não está ajudando: '+f.estacoes_descendo+' estações do alto e médio Negro descendo na última semana'+ritmo+posicao+'.';
+  if(f.classe==='misto')return 'Os sinais de cima estão mistos: '+f.estacoes_subindo+' estações do Negro subindo e '+f.estacoes_descendo+' descendo na última semana'+ritmo+posicao+'.';
+  return 'As estações do alto e médio Negro estão perto do normal e sem movimento claro na última semana'+ritmo+posicao+'.';
+}
+function backwaterSentence(f,station){
+  if(!f||f.classe==='sem_dado')return 'Sem leitura recente do Solimões em Manacapuru'+(f?.data?' desde '+fmtDate(f.data):'')+'; a leitura de hoje usa só os demais fatores.';
+  let text='Na foz, o Solimões em Manacapuru está em '+fmt(f.nivel_m)+' m na régua local';
+  const base=station?.normal?.base_period?', base '+station.normal.base_period[0]+'–'+station.normal.base_period[1]:'';
+  if(f.posicao_epoca==='baixa')text+=' — abaixo do normal para a época (mediana de '+fmt(f.normal_mediana_m)+' m nesta data'+base+'), o que é compatível com um represamento mais fraco que o normal e tende a segurar a subida aqui';
+  else if(f.posicao_epoca==='alta')text+=' — acima do normal para a época (mediana de '+fmt(f.normal_mediana_m)+' m nesta data'+base+'), o que é compatível com um represamento mais forte que o normal e tende a segurar o nível alto aqui';
+  else if(f.posicao_epoca==='normal')text+=' — dentro do normal para a época (mediana de '+fmt(f.normal_mediana_m)+' m nesta data'+base+')';
+  else text+=' — ainda sem comparação com o normal da época desta estação, então leio só a direção';
+  text+='.';
+  const change=f.change_7d_cm;
+  if(change!=null){
+    if(change>=14)text+=f.posicao_epoca==='baixa'?' Mas ele já subiu '+change+' cm em 7 dias: o freio está soltando.':' E segue subindo: '+signed(change)+' cm em 7 dias.';
+    else if(change<=-14)text+=f.posicao_epoca==='alta'?' Mas ele já desceu '+Math.abs(change)+' cm em 7 dias: o empurrão do remanso está acabando.':' E segue descendo: '+signed(change)+' cm em 7 dias.';
+    else text+=' Na última semana, ficou praticamente estável ('+signed(change)+' cm).';
+  }
+  return text;
+}
+function renderFactors(){
+  const box=$('plainFactors');
+  if(!box)return;
+  const f=factorsData?.fatores;
+  const usable=f&&(f.agua_de_cima?.classe!=='sem_dado'||f.remanso_solimoes?.classe!=='sem_dado');
+  if(!usable){box.hidden=true;return;}
+  const openers={concordante_subida:'Os sinais apontam no mesmo sentido: os dois favorecem a subida.',concordante_descida:'Os sinais apontam no mesmo sentido: os dois seguram o rio embaixo.',conflito:'Os sinais estão em conflito.',mista:'A leitura de hoje é mista: nem tudo empurra para o mesmo lado.',incompleta_sem_dado:'A leitura de hoje é parcial, por falta de dado recente.',neutra:'Os sinais estão perto do normal para a época.'};
+  const station=(factorsData.stations||[]).find(s=>s.code==='14100000');
+  const ritmo=f.ritmo_local?.tend7_cm_dia;
+  $('factorsText').textContent=(openers[f.leitura]||'')+' '+upstreamSentence(f.agua_de_cima)+' '+backwaterSentence(f.remanso_solimoes,station)+(ritmo==null?'':' Aqui em Manaus, o ritmo é de '+signed(ritmo,1)+' cm/dia na última semana.')+' Quanto é de cada fator, esses dados não separam: é leitura de sinais associados, não causa medida.';
+  const up=f.agua_de_cima,rem=f.remanso_solimoes,loc=f.ritmo_local;
+  const lines=[
+    ['Água vindo de cima',FACTOR_CLASS_LABEL[up.classe]||up.classe,up.classe==='sem_dado'?'':up.estacoes_subindo+' estações subindo · mediana '+signed(up.tend7_mediana_cm_dia,1)+' cm/dia'+(up.posicao_epoca?' · posição: '+up.posicao_epoca:'')],
+    ['Remanso do Solimões (Manacapuru)',FACTOR_CLASS_LABEL[rem.classe]||rem.classe,rem.classe==='sem_dado'?(rem.data?'última leitura em '+fmtDate(rem.data):'') :fmt(rem.nivel_m)+' m · '+(rem.posicao_epoca?rem.posicao_epoca+' para a época (mediana '+fmt(rem.normal_mediana_m)+' m)':'sem normal da época')+' · '+signed(rem.change_7d_cm)+' cm em 7 dias'],
+    ['Ritmo local em Manaus (resultado, não causa)',FACTOR_CLASS_LABEL[loc.classe]||loc.classe,loc.tend7_cm_dia==null?'':signed(loc.tend7_cm_dia,1)+' cm/dia na última semana']
+  ];
+  $('factorsList').innerHTML=lines.map(([name,classe,detail])=>'<li><b>'+esc(name)+'</b> — '+esc(classe)+(detail?' · '+esc(detail):'')+'</li>').join('');
+  const dates=(factorsData.stations||[]).filter(s=>s.usable).map(s=>s.date).sort();
+  const oldest=dates[0],reference=model?.current?.date;
+  const ageDays=oldest&&reference?Math.round((Date.parse(reference)-Date.parse(oldest))/86400000):0;
+  $('factorsSource').textContent='Estações ANA/SGB de '+(oldest?fmtDate(oldest):'data não informada')+(ageDays>1?' — leitura defasada, pode ter mudado':'')+'. Cotas em réguas próprias: compara-se cada estação com o seu normal e o seu ritmo, nunca a altura entre estações. Estes fatores explicam o movimento; não mudam a previsão pública. Estação sem leitura recente fica fora da leitura, não entra como neutra.';
+  box.hidden=false;
+}
+function factorsChatBlock(factors){
+  const f=factors?.fatores;
+  if(!f)return null;
+  return {
+    data:factors.reference_date||null,
+    leitura:f.leitura,
+    agua_de_cima:{classe:f.agua_de_cima.classe,tend7_cm_dia:f.agua_de_cima.tend7_mediana_cm_dia??null,estacoes_subindo:f.agua_de_cima.estacoes_subindo||null,posicao_epoca:(f.agua_de_cima.posicao_epoca||'').replace(/^normal na maioria \((\d+) baixa, (\d+) alta de (\d+)\)$/,'normal na maioria ($1 baixa de $3)')||null},
+    remanso_solimoes:{classe:f.remanso_solimoes.classe,tend7_cm_dia:f.remanso_solimoes.tend7_cm_dia??null,posicao_epoca:f.remanso_solimoes.posicao_epoca||null,nivel_m:f.remanso_solimoes.nivel_m??null,normal_mediana_m:f.remanso_solimoes.normal_mediana_m??null},
+    ritmo_local:{classe:f.ritmo_local.classe,tend7_cm_dia:f.ritmo_local.tend7_cm_dia??null},
+    regra:'sinal associado, não causa medida; não quantificar contribuição em cm/%; separar nível p/ época de tendência (baixo mas subindo = freio soltando); declarar dado ausente/defasado; réguas próprias'
+  };
+}
+
 // Pergunta pro rio — o endpoint é o proxy público; a chave da API fica só no servidor do proxy.
 const PRAEVIA_CHAT_ENDPOINT='https://praevia-pergunta.edney-queiroz.workers.dev';
-function buildRiverChatContext(source=model,signal=activeSignal,history=droughtContext){
+function buildRiverChatContext(source=model,signal=activeSignal,history=droughtContext,factors=factorsData){
   if(!source?.current)return null;
   const c=source.current;
   const sea=source.seasonal?.[c.date.slice(5,7)]||{};
@@ -523,7 +595,7 @@ function buildRiverChatContext(source=model,signal=activeSignal,history=droughtC
       maxima:{data:maximum.date,cota_m:Number(maximum.level.toFixed(2))}
     };
   }
-  return {
+  const context={
     fonte:'Praevia — dados publicados do Porto de Manaus',
     data_medicao:c.date,
     cota_m:Number(c.level.toFixed(2)),
@@ -540,6 +612,23 @@ function buildRiverChatContext(source=model,signal=activeSignal,history=droughtC
     ciclo_atual:cycle,
     contexto_historico:historical
   };
+  const fatores=factorsChatBlock(factors);
+  if(fatores)context.fatores=fatores;
+  // Trava de teto: o Worker recusa contexto acima de 4.000 caracteres.
+  // Degradar os fatores antes de estourar; nunca truncar JSON no meio.
+  if(JSON.stringify(context).length>3800&&context.fatores){
+    context.fatores={data:fatores.data,leitura:fatores.leitura,classes:{agua_de_cima:fatores.agua_de_cima.classe,remanso_solimoes:fatores.remanso_solimoes.classe,ritmo_local:fatores.ritmo_local.classe},regra:fatores.regra};
+  }
+  if(JSON.stringify(context).length>3800)delete context.fatores;
+  const sameDay=context.contexto_historico?.mesmo_dia_todos_anos_m;
+  if(JSON.stringify(context).length>3950&&sameDay){
+    const entries=sameDay.split(';');
+    while(entries.length>30&&JSON.stringify(context).length>3950){
+      entries.shift();
+      context.contexto_historico.mesmo_dia_todos_anos_m=entries.join(';');
+    }
+  }
+  return context;
 }
 function setRiverChatAnswer(text,state='ready'){
   const el=$('riverChatAnswer');
