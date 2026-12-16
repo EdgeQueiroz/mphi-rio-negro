@@ -7,6 +7,7 @@ on:
       - "docs/index.html"
       - "docs/app.js"
       - "docs/styles.css"
+      - "docs/sw.js"
       - "tests/test_public_view.cjs"
       - ".github/workflows/publish-ui.yml"
   pull_request:
@@ -14,6 +15,7 @@ on:
       - "docs/index.html"
       - "docs/app.js"
       - "docs/styles.css"
+      - "docs/sw.js"
       - "tests/test_public_view.cjs"
       - ".github/workflows/publish-ui.yml"
   workflow_dispatch:
@@ -24,7 +26,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "mphi-ui-pages-${{ github.ref }}"
+  group: "mphi-sync-${{ github.ref }}"
   cancel-in-progress: false
 
 jobs:
@@ -67,7 +69,10 @@ jobs:
           assert 'MPHI-PUBLIC-VIEW-V2' in html, 'Novo painel de previsao nao encontrado'
           assert 'shadowProjectionBlock' not in html, 'Projecao paralela exposta no publico'
           assert 'MPHI-LIGHT-BLUE-V3' in html, 'Novo tema nao encontrado'
-          assert html.index('class="update-strip"') < html.index('class="historic-records"') < html.index('class="facts-strip"') < html.index('id="projecoes"'), 'Marcas historicas fora da posicao solicitada'
+          assert html.index('class="update-strip"') < html.index('class="plain-summary"') < html.index('class="river-chat"') < html.index('class="operational-strip"') < html.index('id="projecoes"') < html.index('class="historic-records"') < html.index('class="facts-strip"'), 'Secoes fora da ordem atual'
+          assert 'id="plainFactors"' in html and 'O que está mexendo com o rio hoje' in html, 'Leitura de fatores ausente'
+          assert 'factors_latest.json' in Path('docs/app.js').read_text(encoding='utf-8'), 'Pagina nao le factors_latest.json'
+          assert 'basin_signals' not in Path('docs/app.js').read_text(encoding='utf-8'), 'Pagina nao deve ler basin_signals cru'
           css = Path('docs/styles.css').read_text(encoding='utf-8')
           assert 'MPHI WATER-BLUE V3' in css and 'color-scheme:light' in css, 'Paleta azul-clara nao encontrada'
           print('Interface aprovada, sem quadro de Tabatinga.')
@@ -99,11 +104,11 @@ jobs:
                   req = Request(url + str(time.time_ns()), headers={'Cache-Control': 'no-cache'})
                   with urlopen(req, timeout=15) as response:
                       page = response.read().decode('utf-8')
-                  css_req = Request('https://edgequeiroz.github.io/mphi-rio-negro/styles.css?v=20261210-painel&verify=' + str(time.time_ns()), headers={'Cache-Control': 'no-cache'})
+                  css_req = Request('https://edgequeiroz.github.io/mphi-rio-negro/styles.css?v=20261216-fatores&verify=' + str(time.time_ns()), headers={'Cache-Control': 'no-cache'})
                   with urlopen(css_req, timeout=15) as stylesheet:
                       css = stylesheet.read().decode('utf-8')
-                  has_positions = page.index('class="update-strip"') < page.index('class="historic-records"') < page.index('class="facts-strip"') < page.index('id="projecoes"')
-                  if 'class="station-overview"' in page and '.station-overview' in css and 'id="dailyReadings"' in page and 'weather.js' not in page and 'id="tabatinga"' not in page and 'tabatinga.js' not in page and 'id="projecoes"' in page and 'MPHI-PUBLIC-VIEW-V2' in page and 'shadowProjectionBlock' not in page and 'MPHI-LIGHT-BLUE-V3' in page and 'MPHI WATER-BLUE V3' in css and has_positions:
+                  has_positions = page.index('class="update-strip"') < page.index('class="plain-summary"') < page.index('class="river-chat"') < page.index('id="projecoes"') < page.index('class="historic-records"') < page.index('class="facts-strip"')
+                  if 'class="station-overview"' in page and '.plain-factors' in css and 'id="plainFactors"' in page and '.station-overview' in css and 'id="dailyReadings"' in page and 'weather.js' not in page and 'id="tabatinga"' not in page and 'tabatinga.js' not in page and 'id="projecoes"' in page and 'MPHI-PUBLIC-VIEW-V2' in page and 'shadowProjectionBlock' not in page and 'MPHI-LIGHT-BLUE-V3' in page and 'MPHI WATER-BLUE V3' in css and has_positions:
                       print('CONFIRMADO: tema azul-claro, marcas historicas abaixo da medicao e previsao unica preservada.')
                       break
                   print(f'Tentativa {attempt}: HTML publico ainda antigo ou incompleto.')
