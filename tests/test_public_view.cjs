@@ -193,25 +193,26 @@ test('pergunta pro rio: seção presente, endpoint ligado e contexto seca/cheia'
   assert.equal(seca.fase, 'Recuperação da vazante');
   assert.equal(seca.indice_tipo, 'seca');
   assert.equal(seca.distancia_normal_cm, -338);
-  assert.equal(seca.contexto_historico.mesmo_dia_2023_m, 15.78);
+  assert.match(seca.contexto_historico.mesmo_dia_todos_anos_m, /2023=15\.78/);
   assert.equal(seca.previsoes.em_7_dias_m, 16.81);
   assert.match(seca.acumulado_desde_virada, /subiu 55 cm/);
   const cheia = vm.runInNewContext("buildRiverChatContext(__cheia,{type:'cheia',score:8,status:'ALTO'},{y2021:29.10,y2022:28.90})", context);
   assert.equal(cheia.indice_tipo, 'cheia');
   assert.equal(cheia.indice_status, 'ALTO');
   assert.ok(cheia.distancia_normal_cm > 0);
-  assert.equal(cheia.contexto_historico.mesmo_dia_2021_m, 29.10);
-  assert.equal(cheia.contexto_historico.mesmo_dia_2023_m, undefined);
+  assert.match(cheia.contexto_historico.mesmo_dia_todos_anos_m, /2021=29\.10/);
+  assert.doesNotMatch(cheia.contexto_historico.mesmo_dia_todos_anos_m, /2023=/);
 
-  const sameDay = {1902:14.10,1953:25.40,2016:18.10,2017:18.20,2018:18.30,2019:18.40,2020:18.50,2021:18.60,2022:18.70,2023:16.14,2024:15.93,2025:21.23,2026:99.99,2027:99.99};
+  const sameDay = {1902:14.10,1953:25.40,1998:20.16,2016:18.10,2017:18.20,2018:18.30,2019:18.40,2020:18.50,2021:18.60,2022:18.70,2023:16.14,2024:15.93,2025:21.23,2026:99.99,2027:99.99};
   context.__sameDay = sameDay;
   const historico = vm.runInNewContext("buildRiverChatContext(__seca,{type:'seca',score:6,status:'ATENÇÃO'},{y2023:16.14,y2024:15.93,sameDay:__sameDay})", context);
-  assert.equal(historico.contexto_historico.mesmo_dia_ultimos_10_anos_m[2025], 21.23);
-  assert.equal(historico.contexto_historico.mesmo_dia_ultimos_10_anos_m[2026], undefined);
-  assert.equal(Object.keys(historico.contexto_historico.mesmo_dia_ultimos_10_anos_m).length, 10);
+  assert.match(historico.contexto_historico.mesmo_dia_todos_anos_m, /(^|;)1998=20\.16(;|$)/, 'Ano antigo (1998) presente no contexto');
+  assert.match(historico.contexto_historico.mesmo_dia_todos_anos_m, /(^|;)2025=21\.23(;|$)/);
+  assert.doesNotMatch(historico.contexto_historico.mesmo_dia_todos_anos_m, /2026=|2027=/, 'Ano corrente/futuro fora do histórico');
+  assert.equal(historico.contexto_historico.mesmo_dia_todos_anos_m.split(';').length, 13);
   assert.deepEqual(
     JSON.parse(JSON.stringify(historico.contexto_historico.mesmo_dia_resumo_todos_anos)),
-    {anos_registrados:12,maior_cota:{ano:1953,cota_m:25.40},menor_cota:{ano:1902,cota_m:14.10},mediana_m:18.35}
+    {anos_registrados:13,maior_cota:{ano:1953,cota_m:25.40},menor_cota:{ano:1902,cota_m:14.10},mediana_m:18.40}
   );
   assert.ok(JSON.stringify(historico).length < 4000, 'Contexto da conversa cabe no limite do Worker');
 

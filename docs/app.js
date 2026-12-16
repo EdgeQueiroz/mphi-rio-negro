@@ -480,22 +480,23 @@ function buildRiverChatContext(source=model,signal=activeSignal,history=droughtC
     forecasts['em_'+days+'_dias_m']=p&&Number.isFinite(p.central)?Number(p.central.toFixed(2)):null;
     forecasts['faixa_'+days+'_dias_m']=p?[Number(Math.min(p.soft,p.stress,p.central).toFixed(2)),Number(Math.max(p.soft,p.stress,p.central).toFixed(2))]:null;
   }
-  const years=signal?.type==='cheia'?['2021','2022']:['2023','2024'];
   const historical={};
-  for(const year of years){
-    const value=history?.['y'+year]??history?.sameDay?.[year];
-    historical['mesmo_dia_'+year+'_m']=Number.isFinite(value)?Number(value.toFixed(2)):null;
-  }
   const currentYear=Number(c.date.slice(0,4));
-  const sameDayEntries=Object.entries(history?.sameDay||{})
+  const sameDaySource=history?.sameDay&&Object.keys(history.sameDay).length
+    ? history.sameDay
+    : Object.fromEntries(['2021','2022','2023','2024']
+        .filter(year=>Number.isFinite(history?.['y'+year]))
+        .map(year=>[year,history['y'+year]]));
+  const sameDayEntries=Object.entries(sameDaySource)
     .map(([year,value])=>[Number(year),value])
-    .filter(([year,value])=>year<currentYear&&Number.isFinite(value))
+    .filter(([year,value])=>year<currentYear&&Number.isFinite(value)&&value>0)
     .sort((a,b)=>a[0]-b[0]);
   if(sameDayEntries.length){
-    historical.mesmo_dia_ultimos_10_anos_m={};
-    for(const [year,value] of sameDayEntries.slice(-10)){
-      historical.mesmo_dia_ultimos_10_anos_m[year]=Number(value.toFixed(2));
-    }
+    // Todos os anos do mesmo dia/mês, compactos para caber no teto do Worker.
+    historical.mesmo_dia_todos_anos_m=sameDayEntries
+      .map(([year,value])=>year+'='+value.toFixed(2))
+      .join(';');
+    historical.mesmo_dia_todos_anos_formato='ano=cota_m, separados por ;';
     const sortedValues=sameDayEntries.map(([,value])=>value).sort((a,b)=>a-b);
     const middle=Math.floor(sortedValues.length/2);
     const median=sortedValues.length%2?sortedValues[middle]:(sortedValues[middle-1]+sortedValues[middle])/2;
