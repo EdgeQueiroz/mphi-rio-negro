@@ -555,6 +555,10 @@ async function askRiver(question){
   }
   const context=buildRiverChatContext();
   if(!context){setRiverChatAnswer('Aguarde os dados do rio carregarem e tente de novo.','error');return;}
+  const input=$('riverChatQuestion'),count=$('riverChatCount');
+  const wasFocused=Boolean(input&&document.activeElement===input);
+  if(input)input.value='';
+  if(count)count.textContent='0';
   const submit=$('riverChatSubmit');
   if(submit)submit.disabled=true;
   setRiverChatAnswer('O rio está pensando…','loading');
@@ -572,6 +576,7 @@ async function askRiver(question){
     setRiverChatAnswer('Não consegui responder agora. Tente novamente em instantes.','error');
   }finally{
     if(submit)submit.disabled=false;
+    if(wasFocused&&input&&typeof input.focus==='function')input.focus();
   }
 }
 function initRiverChat(){

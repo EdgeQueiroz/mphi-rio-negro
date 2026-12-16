@@ -169,8 +169,15 @@ test('pergunta pro rio: seção presente, endpoint ligado e contexto seca/cheia'
   vm.runInNewContext(js, context, {filename:'docs/app.js'});
   await new Promise(resolve=>setImmediate(resolve));
   const before = requests.length;
+  el('riverChatQuestion').value = 'Você já saiu da seca?';
+  el('riverChatCount').textContent = String(el('riverChatQuestion').value.length);
   await vm.runInNewContext("askRiver('Você já saiu da seca?')", context);
   assert.match(el('riverChatAnswer').textContent, /Ainda estou me recuperando/);
+  assert.equal(el('riverChatQuestion').value, '', 'Campo limpa sozinho após enviar');
+  assert.equal(el('riverChatCount').textContent, '0', 'Contador zera após enviar');
+  el('riverChatQuestion').value = '   ';
+  await vm.runInNewContext("askRiver('   ')", context);
+  assert.equal(el('riverChatQuestion').value, '   ', 'Pergunta vazia não limpa o campo');
   assert.equal(requests.length, before + 1, 'Endpoint ligado chama o proxy uma vez');
   assert.equal(requests.at(-1), 'https://praevia-pergunta.edney-queiroz.workers.dev');
 
