@@ -195,4 +195,16 @@ test('pergunta pro rio: seção presente, endpoint ligado e contexto seca/cheia'
   assert.ok(cheia.distancia_normal_cm > 0);
   assert.equal(cheia.contexto_historico.mesmo_dia_2021_m, 29.10);
   assert.equal(cheia.contexto_historico.mesmo_dia_2023_m, undefined);
+
+  const sameDay = {1902:14.10,1953:25.40,2016:18.10,2017:18.20,2018:18.30,2019:18.40,2020:18.50,2021:18.60,2022:18.70,2023:16.14,2024:15.93,2025:21.23,2026:99.99,2027:99.99};
+  context.__sameDay = sameDay;
+  const historico = vm.runInNewContext("buildRiverChatContext(__seca,{type:'seca',score:6,status:'ATENÇÃO'},{y2023:16.14,y2024:15.93,sameDay:__sameDay})", context);
+  assert.equal(historico.contexto_historico.mesmo_dia_ultimos_10_anos_m[2025], 21.23);
+  assert.equal(historico.contexto_historico.mesmo_dia_ultimos_10_anos_m[2026], undefined);
+  assert.equal(Object.keys(historico.contexto_historico.mesmo_dia_ultimos_10_anos_m).length, 10);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(historico.contexto_historico.mesmo_dia_resumo_todos_anos)),
+    {anos_registrados:12,maior_cota:{ano:1953,cota_m:25.40},menor_cota:{ano:1902,cota_m:14.10},mediana_m:18.35}
+  );
+  assert.ok(JSON.stringify(historico).length < 4000, 'Contexto da conversa cabe no limite do Worker');
 });

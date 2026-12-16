@@ -180,12 +180,17 @@ async function loadDroughtContext(c){
     if(!response.ok)throw new Error('historical series unavailable');
     const text=await response.text();
     const suffix=c.date.slice(5);
-    const find=year=>{
-      const line=text.split('\n').find(row=>row.startsWith(year+'-'+suffix+','));
-      return line?Number(line.split(',')[1])/100:null;
-    };
-    droughtContext={y2021:find('2021'),y2022:find('2022'),y2023:find('2023'),y2024:find('2024')};
-  }catch(e){droughtContext={y2021:null,y2022:null,y2023:null,y2024:null};}
+    const currentYear=Number(c.date.slice(0,4));
+    const sameDay={};
+    for(const row of text.split('\n')){
+      if(row.slice(4,10)!=='-'+suffix)continue;
+      const year=Number(row.slice(0,4));
+      const value=Number(row.split(',')[1])/100;
+      if(year<currentYear&&Number.isFinite(value))sameDay[year]=value;
+    }
+    const find=year=>Number.isFinite(sameDay[year])?sameDay[year]:null;
+    droughtContext={y2021:find('2021'),y2022:find('2022'),y2023:find('2023'),y2024:find('2024'),sameDay};
+  }catch(e){droughtContext={y2021:null,y2022:null,y2023:null,y2024:null,sameDay:{}};}
   renderDroughtContext(c);
   const el=document.getElementById('dailyCardContext');
   if(el)el.textContent=contextLine(c);
@@ -460,8 +465,30 @@ function buildRiverChatContext(source=model,signal=activeSignal,history=droughtC
   const years=signal?.type==='cheia'?['2021','2022']:['2023','2024'];
   const historical={};
   for(const year of years){
-    const value=history?.['y'+year];
+    const value=history?.['y'+year]??history?.sameDay?.[year];
     historical['mesmo_dia_'+year+'_m']=Number.isFinite(value)?Number(value.toFixed(2)):null;
+  }
+  const currentYear=Number(c.date.slice(0,4));
+  const sameDayEntries=Object.entries(history?.sameDay||{})
+    .map(([year,value])=>[Number(year),value])
+    .filter(([year,value])=>year<currentYear&&Number.isFinite(value))
+    .sort((a,b)=>a[0]-b[0]);
+  if(sameDayEntries.length){
+    historical.mesmo_dia_ultimos_10_anos_m={};
+    for(const [year,value] of sameDayEntries.slice(-10)){
+      historical.mesmo_dia_ultimos_10_anos_m[year]=Number(value.toFixed(2));
+    }
+    const sortedValues=sameDayEntries.map(([,value])=>value).sort((a,b)=>a-b);
+    const middle=Math.floor(sortedValues.length/2);
+    const median=sortedValues.length%2?sortedValues[middle]:(sortedValues[middle-1]+sortedValues[middle])/2;
+    const [maxYear,maxValue]=sameDayEntries.reduce((best,entry)=>entry[1]>best[1]?entry:best);
+    const [minYear,minValue]=sameDayEntries.reduce((best,entry)=>entry[1]<best[1]?entry:best);
+    historical.mesmo_dia_resumo_todos_anos={
+      anos_registrados:sameDayEntries.length,
+      maior_cota:{ano:maxYear,cota_m:Number(maxValue.toFixed(2))},
+      menor_cota:{ano:minYear,cota_m:Number(minValue.toFixed(2))},
+      mediana_m:Number(median.toFixed(2))
+    };
   }
   return {
     fonte:'Praevia — dados publicados do Porto de Manaus',
