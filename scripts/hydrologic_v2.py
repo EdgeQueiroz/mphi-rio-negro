@@ -292,6 +292,11 @@ def collect_stations(session, start, end, env=None, http_get=None):
             token = ana_api_token(identifier, password, http_get=http_get)
         except Exception as exc:  # autenticação falhou: tudo pelo legado
             auth_error = str(exc)
+    else:
+        # Sem credencial no ambiente a nova API nem é tentada. Registrar o
+        # motivo: em 17/12/2026 a vigília residente chamou o fluxo principal
+        # sem 'secrets: inherit' e a coleta caiu no legado em silêncio.
+        auth_error = 'credencial da nova API ausente no ambiente (ANA_API_ID/ANA_API_PASSWORD)'
     payloads = []
     errors = {}
     sources = {}

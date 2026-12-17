@@ -181,6 +181,7 @@ class AnaApiMigration(unittest.TestCase):
         self.assertEqual(len(payloads), 5)
         self.assertEqual(collection['primary'], 'legado')
         self.assertTrue(all(s == 'legado' for s in collection['sources'].values()))
+        self.assertIn('ausente no ambiente', collection['ana_api_auth_error'])
 
     def test_auth_failure_falls_back_to_legacy(self):
         def boom(*args, **kwargs):
