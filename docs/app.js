@@ -92,7 +92,7 @@ function render(){
   if(discrepancy)interval.textContent+=' Diferença detectada: o Porto informa '+signed(c.delta_cm)+' cm; a diferença entre as cotas é '+signed(calculated,2)+' cm. O indicador acima usa as cotas.';
   $('peak').textContent=fmt(c.peak)+' m';$('peakDate').textContent=fmtDate(c.peak_date);
   $('drawdown').textContent=fmt(c.drawdown)+' m';$('persistDays').textContent=c.persistence_days;
-  $('observationInfo').textContent='Medição de '+fmtDate(c.date)+' · Porto de Manaus';
+  $('observationInfo').textContent='Medição de '+fmtDate(c.date);
   $('projectionBase').textContent='Calculada a partir da medição de '+fmtDate(c.date)+'. Os prazos partem dessa data.';
   const sea=model.seasonal[c.date.slice(5,7)]||{},pk=model.june_peak_reference;
   activeSignal=activeIndex(c,sea,pk,observed);
