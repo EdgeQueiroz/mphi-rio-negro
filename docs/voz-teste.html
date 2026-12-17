@@ -94,7 +94,7 @@ function buildAudioMessage(base64Pcm) {
 const $ = id => document.getElementById(id);
 const WS_URL = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained';
 let ws = null, micStream = null, audioCtx = null, workletNode = null;
-let playhead = 0, playingSources = [], sessionTimer = null;
+let playhead = 0, playingSources = [], sessionTimer = null, speakingUntil = 0;
 
 function log(msg) { $('log').textContent += msg + '\n'; $('log').scrollTop = 1e9; }
 function setEstado(s) { $('estado').textContent = s; }
