@@ -75,10 +75,10 @@ function buildVozSetup(context) {
     realtimeInputConfig: {
       automaticActivityDetection: {
         disabled: false,
-        startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+        startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
         endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
         prefixPaddingMs: 300,
-        silenceDurationMs: 700,
+        silenceDurationMs: 900,
       },
       activityHandling: 'START_OF_ACTIVITY_INTERRUPTS', // permite interromper o rio falando
     },

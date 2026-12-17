@@ -118,6 +118,7 @@ function playPcm24k(base64) {
   const startAt = Math.max(audioCtx.currentTime + 0.05, playhead);
   src.start(startAt);
   playhead = startAt + buffer.duration;
+  speakingUntil = playhead + 0.4;
   playingSources.push(src);
   src.onended = () => { playingSources = playingSources.filter(s => s !== src); };
 }
@@ -125,6 +126,7 @@ function stopPlayback() { // barge-in: pessoa interrompeu o rio
   playingSources.forEach(s => { try { s.stop(); } catch {} });
   playingSources = [];
   playhead = 0;
+  speakingUntil = 0;
 }
 
 const WORKLET_CODE = `
@@ -203,6 +205,7 @@ async function startMic() {
   let pendingLen = 0;
   workletNode.port.onmessage = ev => {
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    if (audioCtx.currentTime < speakingUntil) { pending = []; pendingLen = 0; return; }
     const chunk16k = downsampleTo16k(ev.data, audioCtx.sampleRate);
     pending.push(chunk16k); pendingLen += chunk16k.length;
     if (pendingLen >= 1600) { // ~100 ms por mensagem
