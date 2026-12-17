@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Praevia — protótipo de voz do rio (bancada, não publicado)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; line-height: 1.5; }
+  .aviso { background: #fff4d6; border: 1px solid #e0b400; border-radius: .5rem; padding: .75rem 1rem; }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: .5rem; font: inherit; }
+  textarea { min-height: 7rem; font-family: ui-monospace, monospace; font-size: .85rem; }
+  button { font: inherit; padding: .6rem 1.2rem; margin: 1rem .5rem 0 0; border-radius: .5rem; cursor: pointer; }
+  #estado { font-weight: 700; }
+  .fala { margin: .5rem 0; }
+  .quem { font-weight: 700; }
+  #log { background: #111; color: #ddd; padding: .75rem; border-radius: .5rem; white-space: pre-wrap; font-size: .8rem; max-height: 12rem; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Voz do rio — protótipo de bancada</h1>
+<p class="aviso"><strong>Não publicado e não testado com chave.</strong> Esta página só conversa
+de verdade depois que a rota de token (<code>worker-token.js</code>) estiver rodando com o
+secret do Edge. Sem isso, o botão abaixo falha ao pedir o token — de propósito, nada aqui
+finge funcionar. Nenhuma chave entra nesta página: ela recebe só um token efêmero de 1 uso.</p>
+
+<label for="endpoint">Endpoint que cunha o token (POST {context} → {token})</label>
+<input id="endpoint" value="https://praevia-pergunta.edney-queiroz.workers.dev/voz-token">
+
+<label for="contexto">Contexto vivo do rio (JSON — na Praevia viria de buildRiverChatContext)</label>
+<textarea id="contexto">{"fonte":"exemplo de bancada","data_medicao":"2026-12-17","cota_m":16.74,"variacao_dia_cm":10,"fase":"Recuperação da vazante","normal_epoca_m":20.02}</textarea>
+
+<div>
+  <button id="iniciar" type="button">🎙️ Falar com o rio</button>
+  <button id="encerrar" type="button" disabled>Encerrar</button>
+</div>
+<p>Estado: <span id="estado">parado</span></p>
+<div id="transcricoes" aria-live="polite"></div>
+<h2>Registro técnico</h2>
+<div id="log"></div>
+
+<script>
+// ---- Funções puras (testadas em tests/test_prototipo.mjs) ----
+// [inicio-funcoes-puras]
+function floatToPcm16Base64(float32) {
+  const pcm = new Int16Array(float32.length);
+  for (let i = 0; i < float32.length; i++) {
+    const s = Math.max(-1, Math.min(1, float32[i]));
+    pcm[i] = s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7fff);
+  }
+  const bytes = new Uint8Array(pcm.buffer);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function pcm16Base64ToFloat(base64) {
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const pcm = new Int16Array(bytes.buffer, 0, Math.floor(bytes.length / 2));
+  const out = new Float32Array(pcm.length);
+  for (let i = 0; i < pcm.length; i++) out[i] = pcm[i] / 0x8000;
+  return out;
+}
+function downsampleTo16k(float32, inputRate) {
+  if (inputRate === 16000) return float32;
+  const ratio = inputRate / 16000;
+  const outLen = Math.floor(float32.length / ratio);
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const start = Math.floor(i * ratio);
+    const end = Math.min(float32.length, Math.floor((i + 1) * ratio));
+    let sum = 0;
+    for (let j = start; j < end; j++) sum += float32[j];
+    out[i] = sum / Math.max(1, end - start);
+  }
+  return out;
+}
+function buildClientSetup() {
+  // Espelha os campos travados no token; o servidor impõe o restante
+  // (system instruction com o contexto, transcrição, VAD).
+  return { setup: {
+    model: 'models/gemini-live-1',
+    generationConfig: { responseModalities: ['AUDIO'] },
+  } };
+}
+function buildAudioMessage(base64Pcm) {
+  return { realtimeInput: { audio: { data: base64Pcm, mimeType: 'audio/pcm;rate=16000' } } };
+}
+// [fim-funcoes-puras]
+
+const $ = id => document.getElementById(id);
+const WS_URL = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained';
+let ws = null, micStream = null, audioCtx = null, workletNode = null;
+let playhead = 0, playingSources = [], sessionTimer = null;
+
+function log(msg) { $('log').textContent += msg + '\n'; $('log').scrollTop = 1e9; }
+function setEstado(s) { $('estado').textContent = s; }
+function addFala(quem, texto) {
+  const div = document.createElement('div');
+  div.className = 'fala';
+  div.innerHTML = '<span class="quem"></span> <span></span>';
+  div.children[0].textContent = quem + ':';
+  div.children[1].textContent = texto;
+  $('transcricoes').appendChild(div);
+}
+
+function playPcm24k(base64) {
+  const floats = pcm16Base64ToFloat(base64);
+  if (!floats.length || !audioCtx) return;
+  const buffer = audioCtx.createBuffer(1, floats.length, 24000);
+  buffer.copyToChannel(floats, 0);
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(audioCtx.destination);
+  const startAt = Math.max(audioCtx.currentTime + 0.05, playhead);
+  src.start(startAt);
+  playhead = startAt + buffer.duration;
+  playingSources.push(src);
+  src.onended = () => { playingSources = playingSources.filter(s => s !== src); };
+}
+function stopPlayback() { // barge-in: pessoa interrompeu o rio
+  playingSources.forEach(s => { try { s.stop(); } catch {} });
+  playingSources = [];
+  playhead = 0;
+}
+
+const WORKLET_CODE = `
+class Captura extends AudioWorkletProcessor {
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (ch) this.port.postMessage(ch.slice(0));
+    return true;
+  }
+}
+registerProcessor('captura', Captura);`;
+
+async function iniciar() {
+  $('iniciar').disabled = true;
+  try {
+    setEstado('pedindo token…');
+    const context = JSON.parse($('contexto').value);
+    const resp = await fetch($('endpoint').value, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ context }),
+    });
+    if (!resp.ok) throw new Error('endpoint de token respondeu ' + resp.status);
+    const { token } = await resp.json();
+    if (!token) throw new Error('resposta sem token');
+    log('token efêmero recebido (1 uso, expira em minutos)');
+
+    setEstado('pedindo microfone…');
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    await audioCtx.resume(); // iOS Safari exige gesto do usuário — o clique é o gesto
+
+    setEstado('conectando no rio…');
+    ws = new WebSocket(WS_URL + '?access_token=' + encodeURIComponent(token));
+    ws.onopen = () => { ws.send(JSON.stringify(buildClientSetup())); log('setup enviado'); };
+    ws.onmessage = async ev => {
+      const text = typeof ev.data === 'string' ? ev.data : await ev.data.text();
+      let msg; try { msg = JSON.parse(text); } catch { return; }
+      if (msg.setupComplete) {
+        setEstado('ouvindo — pode falar');
+        log('setupComplete: sessão aberta');
+        startMic();
+        // Trava de bancada: encerra sozinho em 5 minutos (custo sob controle).
+        sessionTimer = setTimeout(() => { log('limite de 5 min da bancada'); encerrar(); }, 5 * 60 * 1000);
+      }
+      const sc = msg.serverContent;
+      if (sc) {
+        if (sc.interrupted) { stopPlayback(); log('interrompido pela pessoa (barge-in)'); }
+        for (const part of sc.modelTurn?.parts ?? []) {
+          if (part.inlineData?.data) playPcm24k(part.inlineData.data);
+        }
+        if (sc.inputTranscription?.text) addFala('Você', sc.inputTranscription.text);
+        if (sc.outputTranscription?.text) addFala('Rio', sc.outputTranscription.text);
+        if (sc.turnComplete) setEstado('ouvindo — pode falar');
+      }
+      if (msg.goAway) log('servidor avisou goAway (timeLeft=' + (msg.goAway.timeLeft || '?') + ')');
+    };
+    ws.onclose = ev => { log('WebSocket fechou: código ' + ev.code); encerrar(); };
+    ws.onerror = () => log('erro no WebSocket');
+    $('encerrar').disabled = false;
+  } catch (e) {
+    setEstado('falhou: ' + e.message);
+    log('falha: ' + e.message + ' — sem a rota de token publicada com o secret, é o esperado.');
+    $('iniciar').disabled = false;
+  }
+}
+
+async function startMic() {
+  const blobUrl = URL.createObjectURL(new Blob([WORKLET_CODE], { type: 'application/javascript' }));
+  await audioCtx.audioWorklet.addModule(blobUrl);
+  const source = audioCtx.createMediaStreamSource(micStream);
+  workletNode = new AudioWorkletNode(audioCtx, 'captura');
+  let pending = [];
+  let pendingLen = 0;
+  workletNode.port.onmessage = ev => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    const chunk16k = downsampleTo16k(ev.data, audioCtx.sampleRate);
+    pending.push(chunk16k); pendingLen += chunk16k.length;
+    if (pendingLen >= 1600) { // ~100 ms por mensagem
+      const merged = new Float32Array(pendingLen);
+      let off = 0;
+      for (const c of pending) { merged.set(c, off); off += c.length; }
+      pending = []; pendingLen = 0;
+      ws.send(JSON.stringify(buildAudioMessage(floatToPcm16Base64(merged))));
+    }
+  };
+  source.connect(workletNode);
+  // Não conectar o worklet na saída: nada de eco do próprio microfone.
+}
+
+function encerrar() {
+  clearTimeout(sessionTimer);
+  stopPlayback();
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    try { ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch {}
+    ws.close();
+  }
+  ws = null;
+  micStream?.getTracks().forEach(t => t.stop());
+  micStream = null;
+  workletNode?.disconnect(); workletNode = null;
+  audioCtx?.close().catch(() => {}); audioCtx = null;
+  setEstado('parado');
+  $('iniciar').disabled = false;
+  $('encerrar').disabled = true;
+}
+
+$('iniciar').addEventListener('click', iniciar);
+$('encerrar').addEventListener('click', encerrar);
+</script>
+
+<script>
+(async()=>{try{
+ const [h,f]=await Promise.all([fetch('data/hydrologic_latest.json').then(r=>r.json()),fetch('data/factors_latest.json').then(r=>r.json()).catch(()=>null)]);
+ const c=h.current||{};
+ const ctx={data_medicao:c.date,cota_m:c.level_m??c.cota_m,variacao_dia_cm:c.daily_change_cm??c.change_cm,fase:c.phase||c.fase,normal_epoca_m:c.seasonal_median_m,previsoes:h.projections,fatores:f};
+ document.getElementById('contexto').value=JSON.stringify(ctx).slice(0,5900);
+}catch(e){}})();
+</script>
+</body>
+</html>
