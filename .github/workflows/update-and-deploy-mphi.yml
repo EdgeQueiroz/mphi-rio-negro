@@ -106,6 +106,7 @@ jobs:
         env:
           ANA_API_ID: '53422623000119'
           ANA_API_PASSWORD: ${{ secrets.ANA_API_PASSWORD }}
+          PRAEVIA_FORCE_COLLECTION: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python scripts/hydrologic_v2.py
 
       - name: Gerar leitura de fatores
