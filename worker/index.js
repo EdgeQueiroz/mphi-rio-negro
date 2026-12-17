@@ -157,7 +157,7 @@ async function handleVozBusca(request, env, origin) {
   if (!upstream.ok) return json({ error: 'serviço indisponível', status: upstream.status }, 502, origin);
   const data = await upstream.json().catch(() => null);
   const voices = (data?.voices || []).map(v => ({
-    name: v.name, display_name: v.displayName || v.display_name,
+    name: v.name, id: v.id, voice_id: v.voiceId || v.voice_id, display_name: v.displayName || v.display_name,
     description: v.description, language_code: v.languageCode || v.language_code,
     accent: v.accent, gender: v.gender, persona: v.persona
   }));
