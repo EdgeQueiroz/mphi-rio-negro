@@ -139,13 +139,40 @@ async function handleVozToken(request, env, origin) {
   return json({ token, expiresInSeconds: TOKEN_EXPIRE_MS / 1000 }, 200, origin);
 }
 
+async function handleVozBusca(request, env, origin) {
+  if (!env.GEMINI_API_KEY) return json({ error: 'serviço não configurado' }, 503, origin);
+  let payload;
+  try { payload = await request.json(); } catch { return json({ error: 'JSON inválido' }, 400, origin); }
+  const params = new URLSearchParams({ type: 'prebuilt', page_size: '100' });
+  const search = String(payload?.search || '').slice(0, 100);
+  const lang = String(payload?.language_code || '').slice(0, 20);
+  if (search) params.set('search', search);
+  if (lang) params.set('language_code', lang);
+  let upstream;
+  try {
+    upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/voices?' + params, {
+      headers: { 'x-goog-api-key': env.GEMINI_API_KEY }
+    });
+  } catch { return json({ error: 'serviço indisponível' }, 502, origin); }
+  if (!upstream.ok) return json({ error: 'serviço indisponível', status: upstream.status }, 502, origin);
+  const data = await upstream.json().catch(() => null);
+  const voices = (data?.voices || []).map(v => ({
+    name: v.name, display_name: v.displayName || v.display_name,
+    description: v.description, language_code: v.languageCode || v.language_code,
+    accent: v.accent, gender: v.gender, persona: v.persona
+  }));
+  return json({ voices, total: voices.length }, 200, origin);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     if (origin !== ALLOWED_ORIGIN) return json({ error: 'origem não permitida' }, 403, ALLOWED_ORIGIN);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
     if (request.method !== 'POST') return json({ error: 'método não permitido' }, 405, origin);
-    if (new URL(request.url).pathname === '/voz-token') return handleVozToken(request, env, origin);
+    const pathname = new URL(request.url).pathname;
+    if (pathname === '/voz-token') return handleVozToken(request, env, origin);
+    if (pathname === '/voz-busca') return handleVozBusca(request, env, origin);
     if (!env.GEMINI_API_KEY) return json({ error: 'serviço não configurado' }, 503, origin);
 
     const ip = request.headers.get('CF-Connecting-IP') || 'desconhecido';
