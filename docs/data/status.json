@@ -3,10 +3,10 @@
   "timezone": "America/Manaus",
   "scheduled_time": "08:00",
   "retry_interval_minutes": 15,
-  "checked_at": "2026-12-16T09:14:13-04:00",
+  "checked_at": "2026-12-17T07:51:20-04:00",
   "state": "current",
-  "observation_date": "2026-12-16",
-  "data_updated_at": "2026-12-16T07:50:48-04:00",
+  "observation_date": "2026-12-17",
+  "data_updated_at": "2026-12-17T07:51:18-04:00",
   "source_published_at": null,
   "source_time_note": "O Porto informa a data da medição, não a hora de publicação."
 }

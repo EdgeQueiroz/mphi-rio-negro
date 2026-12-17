@@ -1,9 +1,20 @@
 {
   "schema": "mphi-basin-signals-v1",
-  "updated_at": "2026-12-16T09:14:23-04:00",
+  "updated_at": "2026-12-17T07:53:22-04:00",
   "source": "ANA/SGB - Serviço de dados hidrometeorológicos telemétricos",
   "source_url": "https://telemetriaws1.ana.gov.br/serviceana.asmx/DadosHidrometeorologicos",
-  "issue_date": "2026-12-16",
+  "collection": {
+    "primary": "legado",
+    "sources": {
+      "14330000": "legado",
+      "14420000": "legado",
+      "14480002": "legado",
+      "14840000": "legado",
+      "14100000": "legado"
+    },
+    "fallback_stations": {}
+  },
+  "issue_date": "2026-12-17",
   "usable_station_count": 5,
   "failed_stations": {},
   "stations": {
@@ -12,7 +23,7 @@
       "river": "Rio Negro",
       "role": "alto curso",
       "code": "14330000",
-      "latest_timestamp": "2026-12-16T09:45",
+      "latest_timestamp": "2026-12-17T07:45",
       "daily": [
         {
           "date": "2026-05-24",
@@ -1046,8 +1057,13 @@
         },
         {
           "date": "2026-12-16",
-          "level_m": 9.44,
-          "samples": 40
+          "level_m": 9.42,
+          "samples": 84
+        },
+        {
+          "date": "2026-12-17",
+          "level_m": 9.35,
+          "samples": 32
         }
       ]
     },
@@ -1056,7 +1072,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14420000",
-      "latest_timestamp": "2026-12-16T09:30",
+      "latest_timestamp": "2026-12-17T07:30",
       "daily": [
         {
           "date": "2026-05-24",
@@ -2090,8 +2106,13 @@
         },
         {
           "date": "2026-12-16",
-          "level_m": 6.32,
-          "samples": 39
+          "level_m": 6.33,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-17",
+          "level_m": 6.33,
+          "samples": 31
         }
       ]
     },
@@ -2100,7 +2121,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14480002",
-      "latest_timestamp": "2026-12-16T10:00",
+      "latest_timestamp": "2026-12-17T08:00",
       "daily": [
         {
           "date": "2026-05-24",
@@ -2474,397 +2495,397 @@
         },
         {
           "date": "2026-08-18",
-          "level_m": 6.22,
+          "level_m": 6.219,
           "samples": 96
         },
         {
           "date": "2026-08-19",
-          "level_m": 6.085,
+          "level_m": 6.083,
           "samples": 96
         },
         {
           "date": "2026-08-20",
-          "level_m": 5.96,
+          "level_m": 5.957,
           "samples": 96
         },
         {
           "date": "2026-08-21",
-          "level_m": 5.83,
+          "level_m": 5.825,
           "samples": 96
         },
         {
           "date": "2026-08-22",
-          "level_m": 5.73,
+          "level_m": 5.724,
           "samples": 96
         },
         {
           "date": "2026-08-23",
-          "level_m": 5.64,
+          "level_m": 5.632,
           "samples": 96
         },
         {
           "date": "2026-08-24",
-          "level_m": 5.52,
+          "level_m": 5.511,
           "samples": 96
         },
         {
           "date": "2026-08-25",
-          "level_m": 5.4,
+          "level_m": 5.39,
           "samples": 96
         },
         {
           "date": "2026-08-26",
-          "level_m": 5.29,
+          "level_m": 5.278,
           "samples": 96
         },
         {
           "date": "2026-08-27",
-          "level_m": 5.2,
+          "level_m": 5.187,
           "samples": 96
         },
         {
           "date": "2026-08-28",
-          "level_m": 5.12,
+          "level_m": 5.105,
           "samples": 96
         },
         {
           "date": "2026-08-29",
-          "level_m": 5.05,
+          "level_m": 5.034,
           "samples": 96
         },
         {
           "date": "2026-08-30",
-          "level_m": 4.99,
+          "level_m": 4.973,
           "samples": 96
         },
         {
           "date": "2026-08-31",
-          "level_m": 4.94,
+          "level_m": 4.921,
           "samples": 96
         },
         {
           "date": "2026-09-01",
-          "level_m": 4.9,
+          "level_m": 4.88,
           "samples": 96
         },
         {
           "date": "2026-09-02",
-          "level_m": 4.87,
+          "level_m": 4.848,
           "samples": 96
         },
         {
           "date": "2026-09-03",
-          "level_m": 4.85,
+          "level_m": 4.827,
           "samples": 96
         },
         {
           "date": "2026-09-04",
-          "level_m": 4.82,
+          "level_m": 4.796,
           "samples": 96
         },
         {
           "date": "2026-09-05",
-          "level_m": 4.8,
+          "level_m": 4.774,
           "samples": 96
         },
         {
           "date": "2026-09-06",
-          "level_m": 4.78,
+          "level_m": 4.753,
           "samples": 96
         },
         {
           "date": "2026-09-07",
-          "level_m": 4.75,
+          "level_m": 4.721,
           "samples": 96
         },
         {
           "date": "2026-09-08",
-          "level_m": 4.73,
-          "samples": 96
-        },
-        {
-          "date": "2026-09-09",
           "level_m": 4.7,
           "samples": 96
         },
         {
+          "date": "2026-09-09",
+          "level_m": 4.669,
+          "samples": 96
+        },
+        {
           "date": "2026-09-10",
-          "level_m": 4.67,
+          "level_m": 4.637,
           "samples": 93
         },
         {
           "date": "2026-09-11",
-          "level_m": 4.63,
+          "level_m": 4.596,
           "samples": 95
         },
         {
           "date": "2026-09-12",
-          "level_m": 4.58,
+          "level_m": 4.544,
           "samples": 96
         },
         {
           "date": "2026-09-13",
-          "level_m": 4.51,
+          "level_m": 4.473,
           "samples": 96
         },
         {
           "date": "2026-09-14",
-          "level_m": 4.44,
+          "level_m": 4.402,
           "samples": 96
         },
         {
           "date": "2026-09-15",
-          "level_m": 4.36,
+          "level_m": 4.32,
           "samples": 96
         },
         {
           "date": "2026-09-16",
-          "level_m": 4.29,
+          "level_m": 4.249,
           "samples": 96
         },
         {
           "date": "2026-09-17",
-          "level_m": 4.22,
+          "level_m": 4.177,
           "samples": 96
         },
         {
           "date": "2026-09-18",
-          "level_m": 4.15,
+          "level_m": 4.106,
           "samples": 96
         },
         {
           "date": "2026-09-19",
-          "level_m": 4.09,
+          "level_m": 4.045,
           "samples": 96
         },
         {
           "date": "2026-09-20",
-          "level_m": 4.03,
+          "level_m": 3.983,
           "samples": 96
         },
         {
           "date": "2026-09-21",
-          "level_m": 3.98,
+          "level_m": 3.932,
           "samples": 96
         },
         {
           "date": "2026-09-22",
-          "level_m": 3.94,
+          "level_m": 3.89,
           "samples": 96
         },
         {
           "date": "2026-09-23",
-          "level_m": 3.91,
+          "level_m": 3.859,
           "samples": 96
         },
         {
           "date": "2026-09-24",
-          "level_m": 3.9,
+          "level_m": 3.848,
           "samples": 96
         },
         {
           "date": "2026-09-25",
-          "level_m": 3.89,
+          "level_m": 3.836,
           "samples": 96
         },
         {
           "date": "2026-09-26",
-          "level_m": 3.89,
+          "level_m": 3.834,
           "samples": 96
         },
         {
           "date": "2026-09-27",
-          "level_m": 3.88,
+          "level_m": 3.824,
           "samples": 96
         },
         {
           "date": "2026-09-28",
-          "level_m": 3.89,
+          "level_m": 3.831,
           "samples": 96
         },
         {
           "date": "2026-09-29",
-          "level_m": 3.89,
+          "level_m": 3.831,
           "samples": 96
         },
         {
           "date": "2026-09-30",
-          "level_m": 3.88,
+          "level_m": 3.819,
           "samples": 96
         },
         {
           "date": "2026-10-01",
-          "level_m": 3.88,
+          "level_m": 3.818,
           "samples": 96
         },
         {
           "date": "2026-10-02",
-          "level_m": 3.9,
+          "level_m": 3.836,
           "samples": 96
         },
         {
           "date": "2026-10-03",
-          "level_m": 3.91,
+          "level_m": 3.845,
           "samples": 96
         },
         {
           "date": "2026-10-04",
-          "level_m": 3.92,
+          "level_m": 3.854,
           "samples": 96
         },
         {
           "date": "2026-10-05",
-          "level_m": 3.94,
+          "level_m": 3.872,
           "samples": 96
         },
         {
           "date": "2026-10-06",
-          "level_m": 3.96,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-07",
-          "level_m": 3.98,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-08",
-          "level_m": 4.0,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-09",
-          "level_m": 4.02,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-10",
-          "level_m": 4.03,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-11",
-          "level_m": 4.05,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-12",
-          "level_m": 4.06,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-13",
-          "level_m": 4.06,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-14",
-          "level_m": 4.06,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-15",
-          "level_m": 4.05,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-16",
-          "level_m": 4.04,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-17",
-          "level_m": 4.03,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-18",
-          "level_m": 4.02,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-19",
-          "level_m": 4.01,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-20",
-          "level_m": 4.01,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-21",
-          "level_m": 4.02,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-22",
-          "level_m": 4.04,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-23",
-          "level_m": 4.04,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-24",
-          "level_m": 4.04,
-          "samples": 92
-        },
-        {
-          "date": "2026-10-25",
-          "level_m": 4.03,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-26",
-          "level_m": 4.03,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-27",
-          "level_m": 4.01,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-28",
-          "level_m": 3.99,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-29",
-          "level_m": 3.95,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-30",
-          "level_m": 3.93,
-          "samples": 96
-        },
-        {
-          "date": "2026-10-31",
           "level_m": 3.89,
           "samples": 96
         },
         {
+          "date": "2026-10-07",
+          "level_m": 3.909,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-08",
+          "level_m": 3.927,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-09",
+          "level_m": 3.946,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-10",
+          "level_m": 3.955,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-11",
+          "level_m": 3.973,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-12",
+          "level_m": 3.982,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-13",
+          "level_m": 3.981,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-14",
+          "level_m": 3.979,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-15",
+          "level_m": 3.968,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-16",
+          "level_m": 3.957,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-17",
+          "level_m": 3.945,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-18",
+          "level_m": 3.934,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-19",
+          "level_m": 3.923,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-20",
+          "level_m": 3.922,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-21",
+          "level_m": 3.93,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-22",
+          "level_m": 3.948,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-23",
+          "level_m": 3.947,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-24",
+          "level_m": 3.946,
+          "samples": 92
+        },
+        {
+          "date": "2026-10-25",
+          "level_m": 3.934,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-26",
+          "level_m": 3.933,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-27",
+          "level_m": 3.911,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-28",
+          "level_m": 3.89,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-29",
+          "level_m": 3.849,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-30",
+          "level_m": 3.827,
+          "samples": 96
+        },
+        {
+          "date": "2026-10-31",
+          "level_m": 3.786,
+          "samples": 96
+        },
+        {
           "date": "2026-11-01",
-          "level_m": 3.83,
+          "level_m": 3.724,
           "samples": 92
         },
         {
           "date": "2026-11-02",
-          "level_m": 3.77,
+          "level_m": 3.663,
           "samples": 96
         },
         {
           "date": "2026-11-03",
-          "level_m": 3.7,
+          "level_m": 3.591,
           "samples": 96
         },
         {
           "date": "2026-11-04",
-          "level_m": 3.635,
+          "level_m": 3.525,
           "samples": 54
         },
         {
@@ -2894,13 +2915,43 @@
         },
         {
           "date": "2026-11-10",
-          "level_m": 3.0,
+          "level_m": 2.985,
+          "samples": 2
+        },
+        {
+          "date": "2026-11-11",
+          "level_m": 2.93,
+          "samples": 2
+        },
+        {
+          "date": "2026-11-12",
+          "level_m": 2.89,
+          "samples": 2
+        },
+        {
+          "date": "2026-11-13",
+          "level_m": 2.86,
+          "samples": 2
+        },
+        {
+          "date": "2026-11-14",
+          "level_m": 2.835,
+          "samples": 2
+        },
+        {
+          "date": "2026-11-15",
+          "level_m": 2.815,
+          "samples": 2
+        },
+        {
+          "date": "2026-11-16",
+          "level_m": 2.8,
           "samples": 1
         },
         {
           "date": "2026-11-17",
           "level_m": 2.77,
-          "samples": 45
+          "samples": 46
         },
         {
           "date": "2026-11-18",
@@ -3044,8 +3095,13 @@
         },
         {
           "date": "2026-12-16",
-          "level_m": 3.29,
-          "samples": 41
+          "level_m": 3.32,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-17",
+          "level_m": 3.36,
+          "samples": 33
         }
       ]
     },
@@ -3054,7 +3110,7 @@
       "river": "Rio Negro",
       "role": "baixo curso",
       "code": "14840000",
-      "latest_timestamp": "2026-12-16T10:00",
+      "latest_timestamp": "2026-12-17T08:00",
       "daily": [
         {
           "date": "2026-05-24",
@@ -4088,8 +4144,13 @@
         },
         {
           "date": "2026-12-16",
-          "level_m": 3.68,
-          "samples": 41
+          "level_m": 3.71,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-17",
+          "level_m": 3.77,
+          "samples": 33
         }
       ]
     },
@@ -4098,7 +4159,7 @@
       "river": "Rio Solimões-Amazonas",
       "role": "remanso",
       "code": "14100000",
-      "latest_timestamp": "2026-12-16T09:15",
+      "latest_timestamp": "2026-12-17T08:15",
       "daily": [
         {
           "date": "2026-05-24",
@@ -5132,8 +5193,13 @@
         },
         {
           "date": "2026-12-16",
-          "level_m": 7.995,
-          "samples": 38
+          "level_m": 8.07,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-17",
+          "level_m": 8.23,
+          "samples": 34
         }
       ]
     }
