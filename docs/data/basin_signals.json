@@ -1,10 +1,10 @@
 {
   "schema": "mphi-basin-signals-v1",
-  "updated_at": "2026-12-17T07:53:22-04:00",
+  "updated_at": "2026-12-17T11:42:56-04:00",
   "source": "ANA/SGB - Serviço de dados hidrometeorológicos telemétricos",
   "source_url": "https://telemetriaws1.ana.gov.br/serviceana.asmx/DadosHidrometeorologicos",
   "collection": {
-    "primary": "legado",
+    "primary": "ana_api",
     "sources": {
       "14330000": "legado",
       "14420000": "legado",
@@ -12,7 +12,13 @@
       "14840000": "legado",
       "14100000": "legado"
     },
-    "fallback_stations": {}
+    "fallback_stations": {
+      "14330000": "HTTP Error 401: ",
+      "14420000": "HTTP Error 401: ",
+      "14480002": "HTTP Error 401: ",
+      "14840000": "HTTP Error 401: ",
+      "14100000": "HTTP Error 401: "
+    }
   },
   "issue_date": "2026-12-17",
   "usable_station_count": 5,
@@ -23,7 +29,7 @@
       "river": "Rio Negro",
       "role": "alto curso",
       "code": "14330000",
-      "latest_timestamp": "2026-12-17T07:45",
+      "latest_timestamp": "2026-12-17T11:45",
       "daily": [
         {
           "date": "2026-05-24",
@@ -1062,8 +1068,8 @@
         },
         {
           "date": "2026-12-17",
-          "level_m": 9.35,
-          "samples": 32
+          "level_m": 9.34,
+          "samples": 48
         }
       ]
     },
@@ -1072,7 +1078,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14420000",
-      "latest_timestamp": "2026-12-17T07:30",
+      "latest_timestamp": "2026-12-17T11:30",
       "daily": [
         {
           "date": "2026-05-24",
@@ -2112,7 +2118,7 @@
         {
           "date": "2026-12-17",
           "level_m": 6.33,
-          "samples": 31
+          "samples": 47
         }
       ]
     },
@@ -2121,7 +2127,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14480002",
-      "latest_timestamp": "2026-12-17T08:00",
+      "latest_timestamp": "2026-12-17T12:00",
       "daily": [
         {
           "date": "2026-05-24",
@@ -3100,8 +3106,8 @@
         },
         {
           "date": "2026-12-17",
-          "level_m": 3.36,
-          "samples": 33
+          "level_m": 3.37,
+          "samples": 49
         }
       ]
     },
@@ -3110,7 +3116,7 @@
       "river": "Rio Negro",
       "role": "baixo curso",
       "code": "14840000",
-      "latest_timestamp": "2026-12-17T08:00",
+      "latest_timestamp": "2026-12-17T12:00",
       "daily": [
         {
           "date": "2026-05-24",
@@ -4149,8 +4155,8 @@
         },
         {
           "date": "2026-12-17",
-          "level_m": 3.77,
-          "samples": 33
+          "level_m": 3.78,
+          "samples": 49
         }
       ]
     },
@@ -4159,7 +4165,7 @@
       "river": "Rio Solimões-Amazonas",
       "role": "remanso",
       "code": "14100000",
-      "latest_timestamp": "2026-12-17T08:15",
+      "latest_timestamp": "2026-12-17T12:15",
       "daily": [
         {
           "date": "2026-05-24",
@@ -5198,8 +5204,8 @@
         },
         {
           "date": "2026-12-17",
-          "level_m": 8.23,
-          "samples": 34
+          "level_m": 8.255,
+          "samples": 50
         }
       ]
     }
