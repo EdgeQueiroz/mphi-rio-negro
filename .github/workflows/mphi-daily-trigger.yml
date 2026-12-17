@@ -17,5 +17,6 @@ permissions:
 jobs:
   aguardar-e-publicar:
     uses: ./.github/workflows/update-and-deploy-mphi.yml
-    with:
+        secrets: inherit
+            with:
       wait_for_today: true
