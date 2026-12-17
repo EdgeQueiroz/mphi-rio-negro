@@ -1,8 +1,8 @@
 {
  "schema": "praevia-fatores-v1",
- "generated_at": "2026-12-17T12:15:32-04:00",
+ "generated_at": "2026-12-17T12:18:50-04:00",
  "source": "ANA/SGB - telemetria (basin_signals) + normal sazonal ANA consistida",
- "source_updated_at": "2026-12-17T12:15:32-04:00",
+ "source_updated_at": "2026-12-17T12:18:50-04:00",
  "reference_date": "2026-12-17",
  "state": "ok",
  "stations": [
