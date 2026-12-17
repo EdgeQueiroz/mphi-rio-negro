@@ -214,8 +214,8 @@ def fetch_station_ana_api(code, start, end, token, http_get=None):
     http_get = http_get or _ana_http_get_json
     observations = []
     seen = set()
-    cursor = start
-    while cursor <= end:
+    cursor = end
+    while cursor >= start:
         payload = http_get(
             ANA_SERIES_URL,
             {'Authorization': f'Bearer {token}'},
@@ -234,7 +234,7 @@ def fetch_station_ana_api(code, start, end, token, http_get=None):
             if start <= item['timestamp'].date() <= end and item['timestamp'] not in seen:
                 seen.add(item['timestamp'])
                 observations.append(item)
-        cursor += timedelta(days=ANA_RANGE_DAYS)
+        cursor -= timedelta(days=ANA_RANGE_DAYS)
     observations.sort(key=lambda item: item['timestamp'])
     if not observations:
         raise RuntimeError(f'Estação {code} sem cotas na nova API da ANA.')
