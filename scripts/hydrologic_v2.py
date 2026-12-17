@@ -203,7 +203,7 @@ def ana_api_token(identifier, password, http_get=None):
     http_get = http_get or _ana_http_get_json
     payload = http_get(ANA_AUTH_URL, {'Identificador': identifier, 'Senha': password})
     items = payload.get('items') if isinstance(payload, dict) else None
-    token = _pick(items, [r'token']) if isinstance(items, dict) else None
+    token = _pick(items, [r'accesstoken', r'tokenautenticacao', r'^token$']) if isinstance(items, dict) else None
     if not token:
         raise RuntimeError('Nova API da ANA não retornou token de autenticação.')
     return str(token)
