@@ -292,11 +292,6 @@ def collect_stations(session, start, end, env=None, http_get=None):
             token = ana_api_token(identifier, password, http_get=http_get)
         except Exception as exc:  # autenticação falhou: tudo pelo legado
             auth_error = str(exc)
-    else:
-        # Sem credencial no ambiente a nova API nem é tentada. Registrar o
-        # motivo: em 17/12/2026 a vigília residente chamou o fluxo principal
-        # sem 'secrets: inherit' e a coleta caiu no legado em silêncio.
-        auth_error = 'credencial da nova API ausente no ambiente (ANA_API_ID/ANA_API_PASSWORD)'
     payloads = []
     errors = {}
     sources = {}
@@ -614,6 +609,26 @@ def main():
     issue_date = data['current']['date']
     forecast_id = f'{issue_date}|{MODEL_VERSION}'
     if any(entry.get('forecast_id') == forecast_id for entry in ledger.get('entries', [])):
+        if os.environ.get('PRAEVIA_FORCE_COLLECTION') == '1':
+            # Recoleta só os sinais da bacia (validação de fonte), sem nova previsão.
+            earliest = min(row['date'] for row in data['series'] if row.get('level') is not None)
+            start = date.fromisoformat(earliest) - timedelta(days=8)
+            end = date.fromisoformat(issue_date)
+            payloads, errors, collection = collect_stations(session_with_retries(), start, end)
+            basin = {
+                'schema': 'mphi-basin-signals-v1',
+                'updated_at': datetime.now(core.TZ).isoformat(timespec='seconds'),
+                'source': 'ANA/SGB - Serviço de dados hidrometeorológicos telemétricos',
+                'source_url': ANA_SERIES_URL if 'ana_api' in collection['sources'].values() else SOURCE_URL,
+                'collection': collection,
+                'issue_date': issue_date,
+                'usable_station_count': len(payloads),
+                'failed_stations': errors,
+                'stations': {payload['code']: payload for payload in payloads},
+            }
+            write_json(BASIN, basin)
+            print(f"Recoleta forçada: {len(payloads)} estações, fonte primária {collection['primary']}.")
+            return
         print(f'Sem alteração: previsão hidrológica de {issue_date} já está preservada.')
         return
 
