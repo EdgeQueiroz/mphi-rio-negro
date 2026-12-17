@@ -21,7 +21,7 @@ jobs:
   vigiar-e-publicar:
     uses: ./.github/workflows/update-and-deploy-mphi.yml
     secrets: inherit
-        with:
+    with:
       wait_for_today: true
     permissions:
       contents: write
