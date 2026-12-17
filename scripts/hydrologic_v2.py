@@ -287,6 +287,8 @@ def collect_stations(session, start, end, env=None, http_get=None):
     password = env.get('ANA_API_PASSWORD', '')
     token = None
     auth_error = None
+    if not (identifier and password):
+        auth_error = 'credencial da API da ANA ausente no ambiente (ANA_API_ID/ANA_API_PASSWORD)'
     if identifier and password:
         try:
             token = ana_api_token(identifier, password, http_get=http_get)
