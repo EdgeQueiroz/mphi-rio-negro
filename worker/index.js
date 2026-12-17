@@ -66,7 +66,7 @@ function buildVozSetup(context) {
     generationConfig: {
       responseModalities: ['AUDIO'],
       speechConfig: {
-        voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Fola' } },
+        voiceConfig: { prebuiltVoiceConfig: { voiceName: 'pt-br-storyteller-10' } },
         languageCode: 'pt-BR',
       },
       thinkingConfig: { thinkingLevel: 'MINIMAL' }, // BidiGenerateContent: maiúsculas
