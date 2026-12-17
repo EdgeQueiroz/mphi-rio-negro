@@ -240,9 +240,9 @@ $('encerrar').addEventListener('click', encerrar);
 
 <script>
 (async()=>{try{
- const [h,f]=await Promise.all([fetch('data/hydrologic_latest.json').then(r=>r.json()),fetch('data/factors_latest.json').then(r=>r.json()).catch(()=>null)]);
- const c=h.current||{};
- const ctx={data_medicao:c.date,cota_m:c.level_m??c.cota_m,variacao_dia_cm:c.daily_change_cm??c.change_cm,fase:c.phase||c.fase,normal_epoca_m:c.seasonal_median_m,previsoes:h.projections,fatores:f};
+ const [l,f]=await Promise.all([fetch('data/latest.json').then(r=>r.json()),fetch('data/factors_latest.json').then(r=>r.json()).catch(()=>null)]);
+ const m=l.meta||{}, ch=m.change_since_previous_publication||{};
+ const ctx={data_medicao:ch.to_date||m.last_score_date,cota_m:ch.to_level_m,variacao_dia_cm:ch.change_cm,fatores:f?f.fatores:null,estacoes:f?f.stations.map(x=>({nome:x.name,rio:x.river,papel:x.role,nivel_m:x.level_m,tendencia:x.trend,posicao_epoca:x.position,anomalia_cm:x.anomaly_cm})):null};
  document.getElementById('contexto').value=JSON.stringify(ctx).slice(0,5900);
 }catch(e){}})();
 </script>
