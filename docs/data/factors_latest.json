@@ -1,9 +1,9 @@
 {
  "schema": "praevia-fatores-v1",
- "generated_at": "2026-12-17T12:18:50-04:00",
+ "generated_at": "2026-12-18T07:53:04-04:00",
  "source": "ANA/SGB - telemetria (basin_signals) + normal sazonal ANA consistida",
- "source_updated_at": "2026-12-17T12:18:50-04:00",
- "reference_date": "2026-12-17",
+ "source_updated_at": "2026-12-18T07:53:04-04:00",
+ "reference_date": "2026-12-18",
  "state": "ok",
  "stations": [
   {
@@ -11,19 +11,19 @@
    "name": "Manacapuru",
    "river": "Rio Solimões-Amazonas",
    "role": "remanso",
-   "date": "2026-12-17",
-   "level_m": 8.255,
-   "samples": 50,
+   "date": "2026-12-18",
+   "level_m": 8.48,
+   "samples": 34,
    "change_3d_cm": 65,
-   "change_7d_cm": 129,
-   "change_15d_cm": 153,
-   "change_30d_cm": 136,
-   "tend7_cm_dia": 18.4,
+   "change_7d_cm": 139,
+   "change_15d_cm": 176,
+   "change_30d_cm": 161,
+   "tend7_cm_dia": 19.9,
    "trend": "subindo",
    "normal": {
-    "q1_m": 9.16,
-    "median_m": 10.7,
-    "q3_m": 11.97,
+    "q1_m": 9.27,
+    "median_m": 10.79,
+    "q3_m": 12.06,
     "years": 30,
     "base_period": [
      1994,
@@ -31,7 +31,7 @@
     ]
    },
    "position": "baixa",
-   "anomaly_cm": -244,
+   "anomaly_cm": -231,
    "age_days": 0,
    "usable": true,
    "classe": "misto"
@@ -41,19 +41,19 @@
    "name": "Moura",
    "river": "Rio Negro",
    "role": "baixo curso",
-   "date": "2026-12-17",
-   "level_m": 3.78,
-   "samples": 53,
+   "date": "2026-12-18",
+   "level_m": 3.86,
+   "samples": 33,
    "change_3d_cm": 25,
-   "change_7d_cm": 48,
-   "change_15d_cm": 63,
-   "change_30d_cm": 27,
-   "tend7_cm_dia": 6.9,
+   "change_7d_cm": 52,
+   "change_15d_cm": 73,
+   "change_30d_cm": 39,
+   "tend7_cm_dia": 7.4,
    "trend": "subindo",
    "normal": {
-    "q1_m": 4.57,
-    "median_m": 5.77,
-    "q3_m": 6.45,
+    "q1_m": 4.59,
+    "median_m": 5.79,
+    "q3_m": 6.48,
     "years": 30,
     "base_period": [
      1994,
@@ -61,7 +61,7 @@
     ]
    },
    "position": "baixa",
-   "anomaly_cm": -199,
+   "anomaly_cm": -193,
    "age_days": 0,
    "usable": true,
    "classe": "misto"
@@ -71,18 +71,18 @@
    "name": "Barcelos",
    "river": "Rio Negro",
    "role": "médio curso",
-   "date": "2026-12-17",
-   "level_m": 3.37,
-   "samples": 53,
-   "change_3d_cm": 21,
-   "change_7d_cm": 53,
-   "change_15d_cm": 86,
-   "change_30d_cm": 60,
-   "tend7_cm_dia": 7.6,
+   "date": "2026-12-18",
+   "level_m": 3.41,
+   "samples": 33,
+   "change_3d_cm": 16,
+   "change_7d_cm": 50,
+   "change_15d_cm": 90,
+   "change_30d_cm": 65,
+   "tend7_cm_dia": 7.1,
    "trend": "subindo",
    "normal": {
-    "q1_m": 2.87,
-    "median_m": 3.65,
+    "q1_m": 2.86,
+    "median_m": 3.66,
     "q3_m": 4.24,
     "years": 30,
     "base_period": [
@@ -91,7 +91,7 @@
     ]
    },
    "position": "normal",
-   "anomaly_cm": -28,
+   "anomaly_cm": -25,
    "age_days": 0,
    "usable": true,
    "classe": "favorecendo_subida"
@@ -101,14 +101,14 @@
    "name": "Serrinha",
    "river": "Rio Negro",
    "role": "médio curso",
-   "date": "2026-12-17",
-   "level_m": 6.33,
-   "samples": 51,
-   "change_3d_cm": 8,
-   "change_7d_cm": 61,
-   "change_15d_cm": 144,
+   "date": "2026-12-18",
+   "level_m": 6.32,
+   "samples": 35,
+   "change_3d_cm": 2,
+   "change_7d_cm": 43,
+   "change_15d_cm": 140,
    "change_30d_cm": 108,
-   "tend7_cm_dia": 8.7,
+   "tend7_cm_dia": 6.1,
    "trend": "subindo",
    "normal": {
     "q1_m": 5.49,
@@ -121,7 +121,7 @@
     ]
    },
    "position": "normal",
-   "anomaly_cm": 11,
+   "anomaly_cm": 10,
    "age_days": 0,
    "usable": true,
    "classe": "favorecendo_subida"
@@ -131,17 +131,17 @@
    "name": "Curicuriari",
    "river": "Rio Negro",
    "role": "alto curso",
-   "date": "2026-12-17",
-   "level_m": 9.34,
-   "samples": 52,
-   "change_3d_cm": -16,
-   "change_7d_cm": 20,
-   "change_15d_cm": 178,
-   "change_30d_cm": 161,
-   "tend7_cm_dia": 2.9,
-   "trend": "subindo",
+   "date": "2026-12-18",
+   "level_m": 9.205,
+   "samples": 36,
+   "change_3d_cm": -28,
+   "change_7d_cm": -8,
+   "change_15d_cm": 150,
+   "change_30d_cm": 153,
+   "tend7_cm_dia": -1.1,
+   "trend": "estavel",
    "normal": {
-    "q1_m": 8.05,
+    "q1_m": 8.03,
     "median_m": 8.93,
     "q3_m": 9.73,
     "years": 30,
@@ -151,10 +151,10 @@
     ]
    },
    "position": "normal",
-   "anomaly_cm": 41,
+   "anomaly_cm": 28,
    "age_days": 0,
    "usable": true,
-   "classe": "favorecendo_subida"
+   "classe": "neutro"
   }
  ],
  "missing_stations": [],
@@ -163,26 +163,26 @@
   "agua_de_cima": {
    "classe": "favorecendo_subida",
    "estacoes_usaveis": 4,
-   "estacoes_subindo": "4/4",
+   "estacoes_subindo": "3/4",
    "estacoes_descendo": "0/4",
-   "tend7_mediana_cm_dia": 7.2,
+   "tend7_mediana_cm_dia": 6.6,
    "posicao_epoca": "normal na maioria (1 baixa, 0 alta de 4)",
-   "data_mais_antiga": "2026-12-17"
+   "data_mais_antiga": "2026-12-18"
   },
   "remanso_solimoes": {
    "classe": "misto",
-   "data": "2026-12-17",
-   "nivel_m": 8.255,
-   "tend7_cm_dia": 18.4,
-   "change_7d_cm": 129,
+   "data": "2026-12-18",
+   "nivel_m": 8.48,
+   "tend7_cm_dia": 19.9,
+   "change_7d_cm": 139,
    "posicao_epoca": "baixa",
-   "normal_mediana_m": 10.7,
-   "anomalia_cm": -244
+   "normal_mediana_m": 10.79,
+   "anomalia_cm": -231
   },
   "ritmo_local": {
    "classe": "subindo_e_acelerando",
-   "tend7_cm_dia": 12.4,
-   "data": "2026-12-17"
+   "tend7_cm_dia": 15.0,
+   "data": "2026-12-18"
   }
  }
 }
