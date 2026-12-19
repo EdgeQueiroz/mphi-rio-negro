@@ -1,22 +1,22 @@
 {
   "schema": "mphi-basin-signals-v1",
-  "updated_at": "2026-12-19T14:26:48-04:00",
+  "updated_at": "2026-12-19T15:38:17-04:00",
   "source": "ANA/SGB - Serviço de dados hidrometeorológicos telemétricos",
   "source_url": "https://telemetriaws1.ana.gov.br/serviceana.asmx/DadosHidrometeorologicos",
   "collection": {
     "primary": "legado",
     "sources": {},
     "fallback_stations": {},
-    "ana_api_auth_error": "<urlopen error [Errno 101] Network is unreachable>"
+    "ana_api_auth_error": "HTTP Error 504: Gateway Time-out"
   },
   "issue_date": "2026-12-18",
   "usable_station_count": 0,
   "failed_stations": {
-    "14330000": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14330000&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by NewConnectionError(\"HTTPSConnection(host='telemetriaws1.ana.gov.br', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-    "14420000": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14420000&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by NewConnectionError(\"HTTPSConnection(host='telemetriaws1.ana.gov.br', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-    "14480002": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14480002&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by NewConnectionError(\"HTTPSConnection(host='telemetriaws1.ana.gov.br', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-    "14840000": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14840000&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by NewConnectionError(\"HTTPSConnection(host='telemetriaws1.ana.gov.br', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))",
-    "14100000": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14100000&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by NewConnectionError(\"HTTPSConnection(host='telemetriaws1.ana.gov.br', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))"
+    "14330000": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14330000&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Read timed out. (read timeout=45)\"))",
+    "14420000": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14420000&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Read timed out. (read timeout=45)\"))",
+    "14480002": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14480002&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Read timed out. (read timeout=45)\"))",
+    "14840000": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14840000&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Read timed out. (read timeout=45)\"))",
+    "14100000": "HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Max retries exceeded with url: /serviceana.asmx/DadosHidrometeorologicos?codEstacao=14100000&dataInicio=24%2F05%2F2026&dataFim=18%2F12%2F2026 (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='telemetriaws1.ana.gov.br', port=443): Read timed out. (read timeout=45)\"))"
   },
   "stations": {}
 }
