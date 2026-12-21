@@ -1,6 +1,6 @@
 {
   "schema": "mphi-basin-signals-v1",
-  "updated_at": "2026-12-20T16:27:23-04:00",
+  "updated_at": "2026-12-21T16:28:01-04:00",
   "source": "ANA/SGB - Serviço de dados hidrometeorológicos telemétricos",
   "source_url": "https://www.ana.gov.br/hidrowebservice/EstacoesTelemetricas/HidroinfoanaSerieTelemetricaAdotada/v1",
   "collection": {
@@ -14,7 +14,7 @@
     },
     "fallback_stations": {}
   },
-  "issue_date": "2026-12-18",
+  "issue_date": "2026-12-21",
   "usable_station_count": 5,
   "failed_stations": {},
   "stations": {
@@ -23,7 +23,7 @@
       "river": "Rio Negro",
       "role": "alto curso",
       "code": "14330000",
-      "latest_timestamp": "2026-12-18T23:45",
+      "latest_timestamp": "2026-12-21T16:45",
       "daily": [
         {
           "date": "2026-05-24",
@@ -1058,7 +1058,7 @@
         {
           "date": "2026-12-16",
           "level_m": 9.42,
-          "samples": 84
+          "samples": 96
         },
         {
           "date": "2026-12-17",
@@ -1069,6 +1069,21 @@
           "date": "2026-12-18",
           "level_m": 9.15,
           "samples": 96
+        },
+        {
+          "date": "2026-12-19",
+          "level_m": 8.94,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-20",
+          "level_m": 8.68,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-21",
+          "level_m": 8.46,
+          "samples": 68
         }
       ]
     },
@@ -1077,7 +1092,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14420000",
-      "latest_timestamp": "2026-12-18T23:45",
+      "latest_timestamp": "2026-12-21T16:30",
       "daily": [
         {
           "date": "2026-05-24",
@@ -2123,6 +2138,21 @@
           "date": "2026-12-18",
           "level_m": 6.31,
           "samples": 96
+        },
+        {
+          "date": "2026-12-19",
+          "level_m": 6.26,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-20",
+          "level_m": 6.18,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-21",
+          "level_m": 6.09,
+          "samples": 67
         }
       ]
     },
@@ -2131,7 +2161,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14480002",
-      "latest_timestamp": "2026-12-18T23:45",
+      "latest_timestamp": "2026-12-21T17:00",
       "daily": [
         {
           "date": "2026-05-24",
@@ -3117,6 +3147,21 @@
           "date": "2026-12-18",
           "level_m": 3.44,
           "samples": 96
+        },
+        {
+          "date": "2026-12-19",
+          "level_m": 3.475,
+          "samples": 92
+        },
+        {
+          "date": "2026-12-20",
+          "level_m": 3.5,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-21",
+          "level_m": 3.51,
+          "samples": 69
         }
       ]
     },
@@ -3125,7 +3170,7 @@
       "river": "Rio Negro",
       "role": "baixo curso",
       "code": "14840000",
-      "latest_timestamp": "2026-12-18T23:45",
+      "latest_timestamp": "2026-12-21T17:00",
       "daily": [
         {
           "date": "2026-05-24",
@@ -4171,6 +4216,21 @@
           "date": "2026-12-18",
           "level_m": 3.89,
           "samples": 96
+        },
+        {
+          "date": "2026-12-19",
+          "level_m": 3.98,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-20",
+          "level_m": 4.07,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-21",
+          "level_m": 4.14,
+          "samples": 69
         }
       ]
     },
@@ -4179,7 +4239,7 @@
       "river": "Rio Solimões-Amazonas",
       "role": "remanso",
       "code": "14100000",
-      "latest_timestamp": "2026-12-18T23:45",
+      "latest_timestamp": "2026-12-21T16:15",
       "daily": [
         {
           "date": "2026-05-24",
@@ -5225,6 +5285,21 @@
           "date": "2026-12-18",
           "level_m": 8.56,
           "samples": 96
+        },
+        {
+          "date": "2026-12-19",
+          "level_m": 8.77,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-20",
+          "level_m": 8.98,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-21",
+          "level_m": 9.15,
+          "samples": 66
         }
       ]
     }
