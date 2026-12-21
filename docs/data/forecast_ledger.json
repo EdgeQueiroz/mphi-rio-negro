@@ -7296,6 +7296,111 @@
           "target_date": "2027-01-17"
         }
       }
+    },
+    {
+      "forecast_id": "2026-12-21|MPHI v1.0",
+      "forecast_date": "2026-12-21",
+      "created_at": "2026-12-21T07:51:14-04:00",
+      "model_version": "MPHI v1.0",
+      "observed_level_at_issue": 17.78,
+      "score": 6,
+      "status": "ATENÇÃO",
+      "phase": "Enchente",
+      "persistence_days": 127,
+      "projections": {
+        "7": {
+          "target_date": "2026-12-28",
+          "soft": 18.21,
+          "central": 18.91,
+          "stress": 18.68,
+          "confidence": "Média"
+        },
+        "15": {
+          "target_date": "2027-01-05",
+          "soft": 18.7,
+          "central": 20.21,
+          "stress": 19.7,
+          "confidence": "Média-baixa"
+        },
+        "30": {
+          "target_date": "2027-01-20",
+          "soft": 19.61,
+          "central": 22.64,
+          "stress": 21.62,
+          "confidence": "Baixa"
+        }
+      }
+    },
+    {
+      "forecast_id": "2026-12-21|MPHI v1.1-shadow",
+      "forecast_date": "2026-12-21",
+      "created_at": "2026-12-21T07:51:14-04:00",
+      "model_version": "MPHI v1.1-shadow",
+      "model_status": "shadow",
+      "observed_level_at_issue": 17.78,
+      "score": 6,
+      "status": "ATENÇÃO",
+      "phase": "Enchente",
+      "persistence_days": 127,
+      "calibration": {
+        "source_model": "MPHI v1.0",
+        "method": "rolling median of matured signed errors by horizon",
+        "as_of": "2026-12-21",
+        "uses_future_information": false
+      },
+      "projections": {
+        "7": {
+          "soft": 18.26,
+          "central": 18.96,
+          "stress": 18.73,
+          "confidence": "Experimental",
+          "bias_correction_m": 0.05,
+          "calibration_n": 79,
+          "calibration_source": "MPHI v1.0",
+          "interval80": {
+            "low": 18.26,
+            "high": 19.66,
+            "target_coverage_pct": 80,
+            "status": "provisional",
+            "method": "conformal_residual_with_scenario_floor"
+          },
+          "target_date": "2026-12-28"
+        },
+        "15": {
+          "soft": 19.0,
+          "central": 20.51,
+          "stress": 20.0,
+          "confidence": "Experimental",
+          "bias_correction_m": 0.3,
+          "calibration_n": 74,
+          "calibration_source": "MPHI v1.0",
+          "interval80": {
+            "low": 19.0,
+            "high": 22.02,
+            "target_coverage_pct": 80,
+            "status": "provisional",
+            "method": "conformal_residual_with_scenario_floor"
+          },
+          "target_date": "2027-01-05"
+        },
+        "30": {
+          "soft": 20.7,
+          "central": 23.73,
+          "stress": 22.71,
+          "confidence": "Experimental",
+          "bias_correction_m": 1.09,
+          "calibration_n": 64,
+          "calibration_source": "MPHI v1.0",
+          "interval80": {
+            "low": 20.7,
+            "high": 26.76,
+            "target_coverage_pct": 80,
+            "status": "provisional",
+            "method": "conformal_residual_with_scenario_floor"
+          },
+          "target_date": "2027-01-20"
+        }
+      }
     }
   ]
 }

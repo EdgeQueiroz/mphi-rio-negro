@@ -3,8 +3,8 @@
  "generated_at": "2026-12-20T16:27:23-04:00",
  "source": "ANA/SGB - telemetria (basin_signals) + normal sazonal ANA consistida",
  "source_updated_at": "2026-12-20T16:27:23-04:00",
- "reference_date": "2026-12-18",
- "state": "ok",
+ "reference_date": "2026-12-21",
+ "state": "stale",
  "stations": [
   {
    "code": "14100000",
@@ -32,7 +32,7 @@
    },
    "position": "baixa",
    "anomaly_cm": -223,
-   "age_days": 0,
+   "age_days": 3,
    "usable": true,
    "classe": "misto"
   },
@@ -62,7 +62,7 @@
    },
    "position": "baixa",
    "anomaly_cm": -190,
-   "age_days": 0,
+   "age_days": 3,
    "usable": true,
    "classe": "misto"
   },
@@ -92,7 +92,7 @@
    },
    "position": "normal",
    "anomaly_cm": -22,
-   "age_days": 0,
+   "age_days": 3,
    "usable": true,
    "classe": "favorecendo_subida"
   },
@@ -122,7 +122,7 @@
    },
    "position": "normal",
    "anomaly_cm": 9,
-   "age_days": 0,
+   "age_days": 3,
    "usable": true,
    "classe": "favorecendo_subida"
   },
@@ -152,7 +152,7 @@
    },
    "position": "normal",
    "anomaly_cm": 22,
-   "age_days": 0,
+   "age_days": 3,
    "usable": true,
    "classe": "dificultando_subida"
   }
@@ -181,8 +181,8 @@
   },
   "ritmo_local": {
    "classe": "subindo_e_acelerando",
-   "tend7_cm_dia": 15.0,
-   "data": "2026-12-18"
+   "tend7_cm_dia": 19.6,
+   "data": "2026-12-21"
   }
  }
 }
