@@ -1,20 +1,21 @@
 {
   "schema": "mphi-basin-signals-v1",
-  "updated_at": "2026-12-21T16:28:01-04:00",
+  "updated_at": "2026-12-22T07:52:32-04:00",
   "source": "ANA/SGB - Serviço de dados hidrometeorológicos telemétricos",
-  "source_url": "https://www.ana.gov.br/hidrowebservice/EstacoesTelemetricas/HidroinfoanaSerieTelemetricaAdotada/v1",
+  "source_url": "https://telemetriaws1.ana.gov.br/serviceana.asmx/DadosHidrometeorologicos",
   "collection": {
-    "primary": "ana_api",
+    "primary": "legado",
     "sources": {
-      "14330000": "ana_api",
-      "14420000": "ana_api",
-      "14480002": "ana_api",
-      "14840000": "ana_api",
-      "14100000": "ana_api"
+      "14330000": "legado",
+      "14420000": "legado",
+      "14480002": "legado",
+      "14840000": "legado",
+      "14100000": "legado"
     },
-    "fallback_stations": {}
+    "fallback_stations": {},
+    "ana_api_auth_error": "HTTP Error 504: Gateway Time-out"
   },
-  "issue_date": "2026-12-21",
+  "issue_date": "2026-12-22",
   "usable_station_count": 5,
   "failed_stations": {},
   "stations": {
@@ -23,7 +24,7 @@
       "river": "Rio Negro",
       "role": "alto curso",
       "code": "14330000",
-      "latest_timestamp": "2026-12-21T16:45",
+      "latest_timestamp": "2026-12-22T08:45",
       "daily": [
         {
           "date": "2026-05-24",
@@ -1082,8 +1083,13 @@
         },
         {
           "date": "2026-12-21",
-          "level_m": 8.46,
-          "samples": 68
+          "level_m": 8.415,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-22",
+          "level_m": 8.23,
+          "samples": 36
         }
       ]
     },
@@ -1092,7 +1098,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14420000",
-      "latest_timestamp": "2026-12-21T16:30",
+      "latest_timestamp": "2026-12-22T08:30",
       "daily": [
         {
           "date": "2026-05-24",
@@ -2151,8 +2157,13 @@
         },
         {
           "date": "2026-12-21",
-          "level_m": 6.09,
-          "samples": 67
+          "level_m": 6.07,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-22",
+          "level_m": 5.98,
+          "samples": 35
         }
       ]
     },
@@ -2161,7 +2172,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14480002",
-      "latest_timestamp": "2026-12-21T17:00",
+      "latest_timestamp": "2026-12-22T08:00",
       "daily": [
         {
           "date": "2026-05-24",
@@ -3161,7 +3172,12 @@
         {
           "date": "2026-12-21",
           "level_m": 3.51,
-          "samples": 69
+          "samples": 96
+        },
+        {
+          "date": "2026-12-22",
+          "level_m": 3.5,
+          "samples": 33
         }
       ]
     },
@@ -3170,7 +3186,7 @@
       "river": "Rio Negro",
       "role": "baixo curso",
       "code": "14840000",
-      "latest_timestamp": "2026-12-21T17:00",
+      "latest_timestamp": "2026-12-22T08:00",
       "daily": [
         {
           "date": "2026-05-24",
@@ -4229,8 +4245,13 @@
         },
         {
           "date": "2026-12-21",
-          "level_m": 4.14,
-          "samples": 69
+          "level_m": 4.155,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-22",
+          "level_m": 4.21,
+          "samples": 33
         }
       ]
     },
@@ -4239,7 +4260,7 @@
       "river": "Rio Solimões-Amazonas",
       "role": "remanso",
       "code": "14100000",
-      "latest_timestamp": "2026-12-21T16:15",
+      "latest_timestamp": "2026-12-22T08:15",
       "daily": [
         {
           "date": "2026-05-24",
@@ -5298,8 +5319,13 @@
         },
         {
           "date": "2026-12-21",
-          "level_m": 9.15,
-          "samples": 66
+          "level_m": 9.18,
+          "samples": 96
+        },
+        {
+          "date": "2026-12-22",
+          "level_m": 9.33,
+          "samples": 34
         }
       ]
     }
