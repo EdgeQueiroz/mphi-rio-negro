@@ -1,6 +1,6 @@
 // Independent weather renderer under real Promise/fetch contracts, without a browser dependency.
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const code=fs.readFileSync('docs/weather.js','utf8');
+const code=fs.readFileSync('archive/frontend/weather.js','utf8');
 const date=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const stamp=new Date().toISOString();
 const good={schema:'mphi-weather-v1',source:'MET Norway · Locationforecast',current:{data_type:'model_forecast',temperature_c:25,valid_at:stamp,collected_at:stamp},forecast:{data_type:'model_forecast',collected_at:stamp,days:[{date,min_c:25,max_c:34,rain_probability_pct:0,precipitation_mm:0,condition:'<b>Fixture</b>'}]}};

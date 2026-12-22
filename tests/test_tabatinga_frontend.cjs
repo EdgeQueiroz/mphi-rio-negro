@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const code = fs.readFileSync(path.join(__dirname, '../docs/tabatinga.js'), 'utf8');
+const code = fs.readFileSync(path.join(__dirname, '../archive/frontend/tabatinga.js'), 'utf8');
 const ids = ['tabatingaLevel', 'tabatingaDate', 'tabatingaSamples', 'tabatingaChange3',
              'tabatingaChange7', 'tabatingaStatus'];
 

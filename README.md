@@ -92,3 +92,15 @@ workflow agendado, por push ou por pull request para essa estação.
 
 Integração independente com [MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation), sem credencial, e com API oficial Climatempo Advisor quando o GitHub Secret `CLIMATEMPO_TOKEN` estiver configurado. O MET oferece previsão modelada para Manaus, **não observação de uma estação local**. O painel identifica modelo, fonte, horários e variáveis não fornecidas. Documentação, falhas, atribuição e testes em [documentation/METEOROLOGIA.md](documentation/METEOROLOGIA.md). Nenhuma fonte altera o MPHI v1.0.
 
+
+## Arquivo de front-end e voz em teste fechado
+
+Em 22/12/2026 (Etapa 5 da limpeza), `weather.js`, `tabatinga.js` e
+`tabatinga.css` foram arquivados fora da página em
+[archive/frontend/](archive/frontend/README.md), preservados byte a byte
+com seus testes. Os coletores de clima continuam rodando e gravando os
+históricos meteorológicos; desligar é decisão separada.
+
+`docs/voz-teste.html` é intencional: teste fechado aprovado da voz do
+rio, sem link público. Não remover em faxina; botão público só com novo
+ok de Edye.

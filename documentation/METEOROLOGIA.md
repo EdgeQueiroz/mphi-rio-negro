@@ -10,7 +10,7 @@ Os arquivos `weather_observation_latest.json`, `weather_observation_status.json`
 
 ## Atualização no acesso
 
-O GitHub Pages não executa código de servidor e a API METAR da NOAA não permite CORS no navegador. Por isso, `docs/weather.js` mantém a observação NOAA como referência principal e, quando ela ultrapassa duas horas ou está indisponível, consulta diretamente o endpoint público do [Open-Meteo](https://open-meteo.com/) — coordenadas da estação Ponta Pelada, atualização atual em UTC — para fornecer uma **estimativa modelada** imediatamente na abertura. O painel altera o rótulo para `Estimativa atual · modelo`, usa cor de estado parcial e mantém a última observação de estação identificada. A consulta ao Open-Meteo não é gravada no histórico nem alimenta o score, a projeção, o envelope, a persistência ou qualquer cálculo do MPHI v1.0. A atribuição do serviço segue a licença CC BY 4.0.
+O GitHub Pages não executa código de servidor e a API METAR da NOAA não permite CORS no navegador. Por isso, `archive/frontend/weather.js` (arquivado fora da página em 22/12/2026) mantinha a observação NOAA como referência principal e, quando ela ultrapassa duas horas ou está indisponível, consulta diretamente o endpoint público do [Open-Meteo](https://open-meteo.com/) — coordenadas da estação Ponta Pelada, atualização atual em UTC — para fornecer uma **estimativa modelada** imediatamente na abertura. O painel altera o rótulo para `Estimativa atual · modelo`, usa cor de estado parcial e mantém a última observação de estação identificada. A consulta ao Open-Meteo não é gravada no histórico nem alimenta o score, a projeção, o envelope, a persistência ou qualquer cálculo do MPHI v1.0. A atribuição do serviço segue a licença CC BY 4.0.
 
 ## Fonte ativa sem credencial
 

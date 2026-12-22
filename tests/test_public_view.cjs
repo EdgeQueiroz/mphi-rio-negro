@@ -32,6 +32,15 @@ test('one public Rio Negro forecast; factors explain, forecast ignores basin', (
   assert.ok(!js.includes('shadowCard'));
   assert.ok(!js.includes('shadowProjectionBlock'));
 });
+
+test('Etapa 5: orfaos arquivados fora da vitrine, codigo preservado', () => {
+  for (const f of ['weather.js','tabatinga.js','tabatinga.css']) {
+    assert.ok(!fs.existsSync(path.join(root, 'docs', f)), 'Nao deve ser servido: docs/' + f);
+    assert.ok(fs.existsSync(path.join(root, 'archive/frontend', f)), 'Preservado no arquivo: ' + f);
+  }
+  assert.doesNotMatch(css, /\.(weather-[\w-]+|day-condition)\b/);
+  assert.ok(fs.existsSync(path.join(root, 'archive/frontend/README.md')));
+});
 test('baseline observations remain structurally available', () => {
   assert.equal(latest.meta.model, 'MPHI v1.0');
   assert.deepEqual(Object.keys(latest.projections).sort(), ['15','30','7']);
@@ -93,7 +102,7 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261222-css-unico/);
+  assert.match(html, /styles\.css\?v=20261222-orfaos-arquivados/);
   assert.match(html, /name="theme-color" content="#081522"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
@@ -114,7 +123,7 @@ test('water-blue theme and historical records directly after the current gauge',
   assert.match(css, /color-scheme:light/);
   assert.doesNotMatch(css, /\.river-opening\b/, 'Etapa 4: CSS da abertura antiga fora');
   assert.doesNotMatch(css, /\.(level-panel|big-number|page-intro|meta-bar|shadow-rows)\b/, 'Etapa 4: classes fora da página sem CSS');
-  assert.match(css, /Etapa 4 da limpeza/);
+  assert.match(css, /Etapas 4–5 da limpeza/);
   assert.match(css, /\.landscape-media\s*\{/);
   assert.match(css, /\.historic-records\{/);
   assert.match(js, /ctx\.strokeStyle='#c0dce9'/);
@@ -354,7 +363,7 @@ test('etapa 3: profundidade recolhida e validation sob demanda', () => {
   assert.match(css, /Etapa 3 da limpeza/);
   assert.match(html, /app\.js\?v=20261222-profundidade/);
   const sw = fs.readFileSync(path.join(root, 'docs/sw.js'), 'utf8');
-  assert.match(sw, /praevia-v6/);
+  assert.match(sw, /praevia-v7/);
   const archive = fs.readFileSync(path.join(root, 'docs/forecast-archive.js'), 'utf8');
   assert.match(archive, /closest\('\.validation-details'\)/);
 });

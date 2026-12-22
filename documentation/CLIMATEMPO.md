@@ -45,7 +45,7 @@ Não inserir a chave no JavaScript, HTML, JSON público, commits ou variáveis p
 - `docs/data/weather_latest.json`: última seção válida de clima atual e previsão; horários individuais, localização, unidades explícitas.
 - `docs/data/weather_status.json`: estado da última tentativa, erros genéricos sem conteúdo do provedor, agenda e prazo de atraso.
 - `docs/data/weather_history.json`: snapshots recebidos append-only; registra timestamp de recebimento, localização, fonte e os blocos recebidos naquela execução. Em falha parcial, não apresenta o bloco antigo como recém-recebido. Histórico começa com a primeira coleta válida; não há preenchimento retroativo.
-- `docs/weather.js`: módulo autônomo, com duas requisições locais `no-store`, parâmetro de atualização e timeout de 10 s. Não bloqueia `app.js`.
+- `archive/frontend/weather.js` (arquivado na Etapa 5 da limpeza, 22/12/2026; fora da página): módulo autônomo, com duas requisições locais `no-store`, parâmetro de atualização e timeout de 10 s. Não bloqueia `app.js`.
 - `tests_weather/`: testes independentes; não são adicionados ao gate da coleta hidrológica existente.
 
 Snapshots são preservados em cada coleta bem-sucedida (até quatro/dia), permitindo futuramente agregação diária, sem reescrever as previsões recebidas. IDs SHA-256 evitam duplicação de uma mesma captura. Escrita por arquivo temporário + rename; falha total altera apenas status. Falha de um endpoint preserva seu bloco anterior enquanto o outro pode avançar. A automação valida prefixo imutável do histórico e ausência de alterações nos arquivos hidrológicos.
@@ -73,7 +73,7 @@ python -m unittest discover -s tests -v
 python -m unittest discover -s tests_weather -v
 node --test tests_weather/test_frontend.cjs
 node --check docs/app.js
-node --check docs/weather.js
+node --check archive/frontend/weather.js
 ```
 
 A referência inicial foi o commit `ea003b6376d0f1842f69821194dea0c690df2357`: 34 entradas no forecast ledger e 7 no ledger hidrológico. Nenhum JSON hidrológico foi incluído no commit de implementação. As atualizações normais futuras continuam autorizadas pela automação, preservando o prefixo histórico.
