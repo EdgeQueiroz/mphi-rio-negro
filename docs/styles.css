@@ -884,3 +884,24 @@ section[id] { scroll-margin-top: 10px; }
   .station-signal{margin-top:12px;padding:14px 20px;border-radius:16px}
 }
 @media print{.station-overview{border-radius:0}}
+
+/* Etapa 2 da limpeza (22/12/2026): uma história, um lugar.
+   Resumo simples, leitura operacional e cartão do dia na mesma seção;
+   composição do sinal como detalhe recolhível. */
+.unified-reading .unified-grid{margin:22px 0 0;padding:22px 0 0;background:transparent;border:0;border-top:1px solid rgba(155,221,226,.4);border-radius:0}
+.unified-reading .operational-copy .eyebrow{color:#9bdde2}
+.unified-reading .operational-copy h2{color:#fff}
+.unified-reading .operational-copy #operationalText{color:#e6f3f8}
+.unified-reading .operational-note{color:#b9d6e2}
+.unified-reading .accumulated-text{background:rgba(255,255,255,.1);border-left-color:#9bdde2;color:#fff}
+.unified-reading .daily-card{background:rgba(4,32,47,.45);border:1px solid rgba(155,221,226,.45);box-shadow:none}
+.score-details>summary{cursor:pointer;list-style:none}
+.score-details>summary::-webkit-details-marker{display:none}
+.score-summary{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.score-summary>div{flex:1;min-width:180px}
+.score-summary h2{margin:4px 0 0}
+.score-toggle{color:#0b6b97;font-size:13px;font-weight:700;white-space:nowrap;padding-top:6px}
+.score-details[open ] .score-toggle span{display:inline-block;transform:rotate(45deg)}
+.score-details .score-components{margin-top:18px}
+@media(max-width:820px){.unified-reading .unified-grid{padding-top:18px}}
+@media print{.score-details .score-components,.score-details .footnote{display:block}.score-toggle{display:none}}

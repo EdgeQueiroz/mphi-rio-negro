@@ -92,15 +92,15 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261222-abertura10s/);
+  assert.match(html, /styles\.css\?v=20261222-leitura-unica/);
   assert.match(html, /name="theme-color" content="#081522"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
     'id="panorama"',
-    'class="plain-summary"',
+    'class="plain-summary unified-reading"',
+    'class="unified-grid operational-strip"',
     'class="outlook-panel station-signal"',
     'class="update-strip"',
-    'class="operational-strip"',
     'id="projecoes"',
     'drought-context',
     'class="historic-records"',
@@ -139,8 +139,12 @@ test('water-blue theme and historical records directly after the current gauge',
 
 test('pergunta pro rio: seção presente, endpoint ligado e contexto seca/cheia', async () => {
   assert.equal((html.match(/class="river-chat"/g) || []).length, 1);
-  assert.ok(html.indexOf('class="plain-summary"') < html.indexOf('class="river-chat"'));
-  assert.ok(html.indexOf('class="river-chat"') < html.indexOf('class="operational-strip"'));
+  assert.ok(html.indexOf('class="plain-summary unified-reading"') < html.indexOf('class="river-chat"'));
+  assert.ok(html.indexOf('class="unified-grid operational-strip"') < html.indexOf('class="river-chat"'), 'Leitura operacional e cartão vivem na leitura única, antes da conversa');
+  assert.match(html, /<details class="score-details">/);
+  assert.match(html, /O que compõe a leitura/);
+  assert.match(html, /id="scoreComponents"/);
+  for (const id of ['plainSummaryText','plainFactors','operationalText','accumulatedText','dailyCardLevel','dailyCardDelta','dailyCardScore','dailyCardForecast','dailyCardPhase','dailyCardAccumulated','dailyCardContext','shareDailyCard','copyDailyCard','downloadDailyCard']) assert.ok(html.includes('id="'+id+'"'), 'Informação preservada: '+id);
   assert.equal((html.match(/data-river-question=/g) || []).length, 4);
   assert.match(html, /id="riverChatQuestion"[^>]*maxlength="240"/);
   assert.match(html, /id="riverChatAnswer"[^>]*aria-live="polite"/);
