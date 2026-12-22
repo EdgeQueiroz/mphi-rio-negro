@@ -5,7 +5,7 @@ const fmtTime=s=>s?new Date(s).toLocaleString('pt-BR',{timeZone:'America/Manaus'
 const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const signed=(n,d=0)=>n==null?'—':(n>0?'+':'')+fmt(n,d);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let model=null,droughtContext=null,activeSignal=null,validationData=null,collectionStatus=null,factorsData=null,chartRange='30',loading=false;
+let model=null,droughtContext=null,activeSignal=null,validationData=null,validationState='idle',validationPromise=null,collectionStatus=null,factorsData=null,chartRange='30',loading=false;
 const $=id=>document.getElementById(id);
 async function fetchJSON(path,required=true){
   const r=await fetch(path+'?v='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});
@@ -15,9 +15,9 @@ async function fetchJSON(path,required=true){
 async function load(){
   if(loading)return;loading=true;
   try{
-    const [next,validation,status,factors]=await Promise.all([fetchJSON('data/latest.json'),fetchJSON('data/validation.json',false).catch(()=>null),fetchJSON('data/status.json',false).catch(()=>null),fetchJSON('data/factors_latest.json',false).catch(()=>null)]);
+    const [next,status,factors]=await Promise.all([fetchJSON('data/latest.json'),fetchJSON('data/status.json',false).catch(()=>null),fetchJSON('data/factors_latest.json',false).catch(()=>null)]);
     if(!next?.current?.date||!Number.isFinite(next.current.level)||!Array.isArray(next.series))throw new Error('Dados inválidos');
-    model=next;validationData=validation;collectionStatus=status;factorsData=factors?.schema==='praevia-fatores-v1'?factors:null;
+    model=next;collectionStatus=status;factorsData=factors?.schema==='praevia-fatores-v1'?factors:null;
     $('loadError').hidden=true;render();
   }catch(e){
     $('loadError').hidden=false;
@@ -370,12 +370,25 @@ function renderValidation(){
   const projectionGrid=panel?.querySelector('#projectionValidationGrid');
   const alertGrid=panel?.querySelector('#alertValidationGrid');
   if(!panel||!projectionGrid||!alertGrid)return;
+  const statusEl=$('validationStatus'),retryBtn=$('validationRetry');
   if(!validationData){
     $('technicalMetrics').innerHTML='';
-    projectionGrid.innerHTML='<div><span>Validação</span><b>indisponível</b><small>dados de controle não carregados</small></div>';
+    if(validationState==='loading'){
+      if(statusEl)statusEl.textContent='Carregando os indicadores de confiabilidade…';
+      projectionGrid.innerHTML='<div><span>Validação</span><b>carregando…</b><small>buscando os registros de comparação</small></div>';
+    }else if(validationState==='error'){
+      if(statusEl)statusEl.textContent='Não foi possível carregar os indicadores agora. O restante da página continua disponível.';
+      projectionGrid.innerHTML='<div><span>Validação</span><b>indisponível</b><small>falha ao buscar os dados de controle</small></div>';
+    }else{
+      if(statusEl)statusEl.textContent='Indicadores carregam ao abrir esta seção.';
+      projectionGrid.innerHTML='<div><span>Validação</span><b>sob demanda</b><small>abra a seção para carregar</small></div>';
+    }
+    if(retryBtn)retryBtn.hidden=validationState!=='error';
     alertGrid.innerHTML='<div><span>Alertas</span><b>em coleta</b><small>aguardando base independente</small></div>';
     return;
   }
+  if(statusEl)statusEl.textContent='Indicadores carregados.';
+  if(retryBtn)retryBtn.hidden=true;
   renderTechnicalMetrics();
   const h7=validationData.by_horizon?.['7']||{n:0};
   const h15=validationData.by_horizon?.['15']||{n:0};
@@ -413,6 +426,67 @@ function renderValidation(){
   }else{
     history.innerHTML=`<div class="validation-history-head"><b>Histórico auditável</b><span>comparações mais recentes</span></div><div class="validation-list">${records.map(r=>`<div class="validation-row"><span>${fmtDate(r.forecast_date)} · ${r.horizon_days}d · alvo ${fmtDate(r.target_date)}</span><span>projeção <b>${fmt(r.forecast_central_m)} m</b></span><span>observado <b>${fmt(r.observed_m)} m</b></span><span>erro <b>${fmt(r.absolute_error_m*100,1)} cm</b></span><span class="${r.inside_envelope?'inside':'outside'}">${r.inside_envelope?'dentro':'fora'} da faixa</span></div>`).join('')}</div>`;
   }
+}
+
+// Etapa 3: profundidade sob demanda. validation.json (207 KB) só é buscado
+// ao abrir a confiabilidade, ao rolar até ela ou via link âncora — nunca na abertura.
+function loadValidation(){
+  if(validationData)return Promise.resolve(validationData);
+  if(validationPromise)return validationPromise;
+  validationState='loading';renderValidation();
+  validationPromise=fetchJSON('data/validation.json',false)
+    .then(data=>{
+      if(!data)throw new Error('validation indisponível');
+      validationData=data;validationState='loaded';renderValidation();
+      if(typeof location!=='undefined'&&location.hash==='#historico-afericoes'){
+        document.getElementById('historico-afericoes')?.scrollIntoView({block:'start'});
+      }
+      return data;
+    })
+    .catch(()=>{validationState='error';validationPromise=null;renderValidation();return null;});
+  return validationPromise;
+}
+function openDepthFromHash(){
+  if(typeof location==='undefined')return;
+  const hash=location.hash;
+  if(hash==='#confiabilidade'||hash==='#historico-afericoes'||hash==='#previsoes-preservadas'){
+    const details=document.querySelector('.validation-details');
+    if(details&&!details.open)details.open=true;
+    loadValidation();
+  }
+  if(hash==='#metodo'){
+    const method=document.querySelector('.method-details');
+    if(method&&!method.open)method.open=true;
+  }
+}
+function initDepthSections(){
+  const details=document.querySelector('.validation-details');
+  if(details)details.addEventListener('toggle',()=>{if(details.open)loadValidation();});
+  const retry=$('validationRetry');
+  if(retry)retry.addEventListener('click',()=>loadValidation());
+  const section=document.getElementById('confiabilidade');
+  if(section&&typeof IntersectionObserver!=='undefined'){
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){loadValidation();observer.disconnect();}
+    },{rootMargin:'400px 0px'});
+    observer.observe(section);
+  }
+  if(typeof window!=='undefined')window.addEventListener('hashchange',openDepthFromHash);
+  if(typeof document!=='undefined')document.addEventListener('click',event=>{
+    const link=event.target.closest?.('a[href^="#"]');
+    if(!link)return;
+    const hash=link.getAttribute('href');
+    if(hash==='#confiabilidade'||hash==='#historico-afericoes'||hash==='#previsoes-preservadas'){
+      const d=document.querySelector('.validation-details');
+      if(d&&!d.open)d.open=true;
+      loadValidation();
+    }
+    if(hash==='#metodo'){
+      const m=document.querySelector('.method-details');
+      if(m&&!m.open)m.open=true;
+    }
+  });
+  openDepthFromHash();
 }
 
 function drawChart(){
@@ -716,6 +790,7 @@ let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(model){drawChart();drawProjectionChart();}},120);});
 document.querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>{chartRange=button.dataset.range;document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));if(model)drawChart();}));
 $('retryBtn').addEventListener('click',load);
+initDepthSections();
 initRiverChat();
 $('shareDailyCard')?.addEventListener('click',shareDailyCard);
 $('copyDailyCard')?.addEventListener('click',copyDailyCard);

@@ -29,11 +29,11 @@
     }finally{clearTimeout(timeout);busy=false;}
   }
   archive.addEventListener('toggle',()=>{if(archive.open)load();});
-  const openFromHash=()=>{if(location.hash==='#previsoes-preservadas'){archive.open=true;load();}};
+  const openFromHash=()=>{if(location.hash==='#previsoes-preservadas'){const parent=archive.closest('.validation-details');if(parent)parent.open=true;archive.open=true;load();}};
   window.addEventListener('hashchange',openFromHash);
   // Delegation also handles the link dynamically rendered by app.js.
   document.addEventListener('click',event=>{
-    if(event.target.closest('a[href="#previsoes-preservadas"]')){archive.open=true;load();}
+    if(event.target.closest('a[href="#previsoes-preservadas"]')){const parent=archive.closest('.validation-details');if(parent)parent.open=true;archive.open=true;load();}
   });
   document.getElementById('closeForecastArchive').addEventListener('click',()=>{
     archive.open=false;

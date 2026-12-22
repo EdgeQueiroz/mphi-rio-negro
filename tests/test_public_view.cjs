@@ -83,7 +83,8 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
   assert.match(rows.innerHTML,/29\/11\/2026<\/th><td>Sem medição/);
   await new Promise(resolve=>setImmediate(resolve));
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(requests.length,5);
+  assert.equal(requests.length,4);
+  assert.ok(!requests.some(u=>u.includes('data/validation.json')), 'validation.json não carrega na abertura');
   assert.ok(requests.some(u=>u.includes('data/factors_latest.json')));
   assert.ok(requests.some(u=>u.includes("amazon-manaus.csv")));
   assert.ok(requests.every(u=>!/hydrologic_latest|basin_signals|tabatinga/.test(u)));
@@ -92,7 +93,7 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261222-leitura-unica/);
+  assert.match(html, /styles\.css\?v=20261222-profundidade/);
   assert.match(html, /name="theme-color" content="#081522"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
@@ -321,4 +322,36 @@ test('leitura de fatores: misto, sem dado some sem buraco e contexto com trava',
   assert.ok(JSON.stringify(worst).length < 4000, 'Trava de teto segura o pior caso: ' + JSON.stringify(worst).length);
   assert.ok(worst.fatores, 'Fatores degradam antes de sumir');
   assert.ok(worst.contexto_historico.mesmo_dia_todos_anos_m.includes('2025='));
+});
+
+test('etapa 3: profundidade recolhida e validation sob demanda', () => {
+  assert.match(html, /<details class="validation-details">/);
+  assert.match(html, /Confiabilidade da previsão/);
+  assert.match(html, /Previsões de 7, 15 e 30 dias comparadas com o observado/);
+  assert.match(html, /Ver indicadores/);
+  assert.match(html, /id="validationStatus"/);
+  assert.match(html, /id="validationRetry"/);
+  assert.match(html, /<details id="previsoes-preservadas" class="forecast-archive">/);
+  assert.match(html, /<details class="method-details">/);
+  assert.match(html, /Escala de atenção de 0 a 12, critérios de pontuação e fontes dos dados/);
+  for (const id of ['confiabilidade','previsoes-preservadas','metodo','technicalMetrics','projectionValidationGrid','alertValidationGrid']) {
+    assert.ok(html.includes('id="'+id+'"'), 'Âncora/conteúdo preservado: '+id);
+  }
+  assert.match(html, /href="#confiabilidade"/);
+  assert.match(html, /href="#historico-afericoes"/);
+  assert.match(html, /href="#metodo"/);
+  // Abertura não busca validation.json; a busca vive em loadValidation.
+  const loadFn = js.slice(js.indexOf('async function load()'), js.indexOf('function renderFreshness()'));
+  assert.ok(!loadFn.includes('validation.json'), 'load() inicial sem validation.json');
+  assert.match(js, /function loadValidation\(\)/);
+  assert.match(js, /fetchJSON\('data\/validation\.json',false\)/);
+  assert.match(js, /IntersectionObserver/);
+  assert.match(js, /openDepthFromHash/);
+  assert.match(js, /validationState='error'/);
+  assert.match(css, /Etapa 3 da limpeza/);
+  assert.match(html, /app\.js\?v=20261222-profundidade/);
+  const sw = fs.readFileSync(path.join(root, 'docs/sw.js'), 'utf8');
+  assert.match(sw, /praevia-v5/);
+  const archive = fs.readFileSync(path.join(root, 'docs/forecast-archive.js'), 'utf8');
+  assert.match(archive, /closest\('\.validation-details'\)/);
 });
