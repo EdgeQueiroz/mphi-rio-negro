@@ -102,7 +102,7 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261222-orfaos-arquivados/);
+  assert.match(html, /href="styles\.css"/);
   assert.match(html, /name="theme-color" content="#081522"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
@@ -361,9 +361,27 @@ test('etapa 3: profundidade recolhida e validation sob demanda', () => {
   assert.match(js, /openDepthFromHash/);
   assert.match(js, /validationState='error'/);
   assert.match(css, /Etapa 3 da limpeza/);
-  assert.match(html, /app\.js\?v=20261222-profundidade/);
+  assert.match(html, /src="app\.js"/);
   const sw = fs.readFileSync(path.join(root, 'docs/sw.js'), 'utf8');
-  assert.match(sw, /praevia-v7/);
+  assert.match(sw, /praevia-shell/);
   const archive = fs.readFileSync(path.join(root, 'docs/forecast-archive.js'), 'utf8');
   assert.match(archive, /closest\('\.validation-details'\)/);
+});
+
+
+test('etapa 6: cache automatico, sem marcador manual de versao', () => {
+  // Nenhum asset local com ?v= trocado a mao no HTML.
+  assert.ok(!/(?:styles\.css|app\.js|river-opening\.js|forecast-archive\.js)\?v=/.test(html),
+    'sem ?v= manual nos assets da pagina');
+  const sw = fs.readFileSync(path.join(root, 'docs/sw.js'), 'utf8');
+  // Cache fixo, sem numero de versao para bumpar a cada publicacao.
+  assert.match(sw, /const CACHE = "praevia-shell";/);
+  assert.ok(!/praevia-v\d+/.test(sw), 'sem bump manual de cache');
+  // Rede primeiro revalidando: versao nova aparece sem trocar marcador.
+  assert.match(sw, /fetch\(request, \{ cache: "no-cache" \}\)/);
+  assert.match(sw, /cache: "reload"/);
+  // Offline: fallback para a ultima copia, chave sem query.
+  assert.match(sw, /caches\.match\(cacheKey\(request\.url\)\)/);
+  // Registro do SW sem cache HTTP: atualizacao do proprio SW nao espera.
+  assert.match(js, /updateViaCache:"none"/);
 });

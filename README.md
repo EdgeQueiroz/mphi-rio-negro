@@ -6,6 +6,17 @@ Painel operacional para acompanhamento e projeção do nível do Rio Negro em Ma
 
 O site é publicado pelo GitHub Pages a partir da pasta `docs/` e atualizado por GitHub Actions.
 
+### Cache sem marcador manual (Etapa 6 da limpeza, 22/12/2026)
+
+Não use `?v=` em CSS/JS nem faça bump de versão do cache do service worker.
+O `docs/sw.js` é rede-primeiro revalidando (`cache: "no-cache"`) para toda
+leitura da própria origem, com cache fixo `praevia-shell` só como reserva
+offline da última versão vista; o registro usa `updateViaCache: "none"`.
+Publicou na `fileOrganizer`, a abertura seguinte já busca o novo — a única
+espera possível é a propagação do GitHub Pages (minutos) e, para quem ainda
+não tem o SW, o cache HTTP de até 10 minutos do Pages. Conferir a versão
+servida continua parte do fechamento de cada publicação.
+
 ## Atualização diária
 
 Uma vigília residente é iniciada às **07:43 America/Manaus** e permanece consultando o Porto a cada cinco minutos até encontrar a medição do dia ou chegar às 12:15. O workflow principal e dois watchdogs independentes continuam como redundância até 14:49. A coleta independe de visitas ao site, do Codex e de computador local ligado.

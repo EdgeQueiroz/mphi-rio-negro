@@ -801,4 +801,4 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 load();
 
 
-if (typeof navigator!=="undefined" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+if (typeof navigator!=="undefined" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then((r)=>r.update()).catch(()=>{});
