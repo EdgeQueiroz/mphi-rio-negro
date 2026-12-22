@@ -93,7 +93,7 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261222-profundidade/);
+  assert.match(html, /styles\.css\?v=20261222-css-unico/);
   assert.match(html, /name="theme-color" content="#081522"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
@@ -112,7 +112,10 @@ test('water-blue theme and historical records directly after the current gauge',
   assert.match(css, /MPHI WATER-BLUE V3/);
   assert.match(css, /--bg:#eaf5fb/);
   assert.match(css, /color-scheme:light/);
-  assert.match(css, /\.river-opening::before/);
+  assert.doesNotMatch(css, /\.river-opening\b/, 'Etapa 4: CSS da abertura antiga fora');
+  assert.doesNotMatch(css, /\.(level-panel|big-number|page-intro|meta-bar|shadow-rows)\b/, 'Etapa 4: classes fora da página sem CSS');
+  assert.match(css, /Etapa 4 da limpeza/);
+  assert.match(css, /\.landscape-media\s*\{/);
   assert.match(css, /\.historic-records\{/);
   assert.match(js, /ctx\.strokeStyle='#c0dce9'/);
   assert.match(js, /ctx\.fillStyle='#547890'/);
@@ -351,7 +354,7 @@ test('etapa 3: profundidade recolhida e validation sob demanda', () => {
   assert.match(css, /Etapa 3 da limpeza/);
   assert.match(html, /app\.js\?v=20261222-profundidade/);
   const sw = fs.readFileSync(path.join(root, 'docs/sw.js'), 'utf8');
-  assert.match(sw, /praevia-v5/);
+  assert.match(sw, /praevia-v6/);
   const archive = fs.readFileSync(path.join(root, 'docs/forecast-archive.js'), 'utf8');
   assert.match(archive, /closest\('\.validation-details'\)/);
 });
