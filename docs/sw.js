@@ -1,7 +1,7 @@
 // Praevia PWA — rede primeiro, sempre.
 // Dado do rio nunca pode ficar preso em cache: online, busca o novo;
 // offline, mostra a última versão vista (com a data que a própria página exibe).
-const CACHE = "praevia-v2";
+const CACHE = "praevia-v3";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icons/praevia-192.png", "./icons/praevia-512.png"];
 

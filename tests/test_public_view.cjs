@@ -92,13 +92,14 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
 
 test('water-blue theme and historical records directly after the current gauge', () => {
   assert.match(html, /MPHI-LIGHT-BLUE-V3/);
-  assert.match(html, /styles\.css\?v=20261216-fatores/);
+  assert.match(html, /styles\.css\?v=20261222-abertura10s/);
   assert.match(html, /name="theme-color" content="#081522"/);
   assert.equal((html.match(/class="historic-records"/g)||[]).length, 1);
   const anchors = [
     'id="panorama"',
-    'class="update-strip"',
     'class="plain-summary"',
+    'class="outlook-panel station-signal"',
+    'class="update-strip"',
     'class="operational-strip"',
     'id="projecoes"',
     'drought-context',

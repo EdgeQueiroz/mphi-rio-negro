@@ -865,3 +865,22 @@ section[id] { scroll-margin-top: 10px; }
 .river-chat-note{margin:12px 0 0;color:#6b8798;font-size:13px;line-height:1.5}
 @media(max-width:640px){.river-chat-controls{flex-direction:column}.river-chat-controls button{width:100%}.river-chat-suggestions button{flex:1 1 100%;text-align:left}}
 @media print{.river-chat{display:none}}
+
+/* Etapa 1 da limpeza (22/12/2026): abertura de 10 segundos.
+   Cota, variação, fase e frase simples dominam o topo;
+   índice de atenção e agenda descem um degrau visual, sem sumir. */
+.station-overview{border-radius:22px}
+.plain-summary{margin:16px 0 0;padding:clamp(20px,2.7vw,30px)}
+.plain-summary #plainSummaryText{font-size:clamp(19px,2.2vw,23px);line-height:1.55;max-width:62ch}
+.station-signal{margin-top:16px;border-radius:16px;padding:14px clamp(20px,3vw,36px);background:#17506b}
+.station-signal h2{font-size:14px;margin-bottom:5px}
+.station-signal .score-number span{font-size:24px}
+.station-signal .score-number small{font-size:12px}
+.station-signal>p,.station-signal>a{font-size:12px}
+.update-strip{margin-block:10px 20px;font-size:11px;color:#527080}
+@media(max-width:680px){
+  .station-overview{border-radius:16px}
+  .plain-summary{margin-top:12px;padding:20px}
+  .station-signal{margin-top:12px;padding:14px 20px;border-radius:16px}
+}
+@media print{.station-overview{border-radius:0}}
