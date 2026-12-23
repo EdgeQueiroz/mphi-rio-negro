@@ -13,7 +13,7 @@
   },
   "current": {
     "data_type": "station_observation",
-    "observed_at": "2026-12-23T07:00:00+00:00",
+    "observed_at": "2026-12-23T10:00:00+00:00",
     "temperature_c": 26.0,
     "dewpoint_c": 25.0,
     "feels_like_c": null,
@@ -24,8 +24,8 @@
     "wind_direction": "SE",
     "pressure_hpa": 1010.0,
     "precipitation_accumulated_mm": null,
-    "raw_metar": "METAR SBMN 230700Z 14002KT 9999 BKN007 26/25 Q1010",
-    "collected_at": "2026-12-23T07:51:41+00:00"
+    "raw_metar": "METAR SBMN 231000Z 12002KT 9999 BKN005 26/25 Q1010",
+    "collected_at": "2026-12-23T10:13:37+00:00"
   },
-  "updated_at": "2026-12-23T07:51:41+00:00"
+  "updated_at": "2026-12-23T10:13:37+00:00"
 }
