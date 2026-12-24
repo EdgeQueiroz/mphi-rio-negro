@@ -9562,6 +9562,176 @@
           "basin_weight": 0.35
         }
       }
+    },
+    {
+      "forecast_id": "2026-12-24|MPHI v2.0-hydrologic-alpha",
+      "forecast_date": "2026-12-24",
+      "created_at": "2026-12-24T07:57:44-04:00",
+      "model_version": "MPHI v2.0-hydrologic-alpha",
+      "model_status": "experimental",
+      "observed_level_at_issue": 18.41,
+      "base_model": "MPHI v1.1-shadow",
+      "method": "multivariate analogs from daily basin trends blended with the current MPHI baseline",
+      "uses_future_information": false,
+      "station_count": 5,
+      "stations": {
+        "14330000": {
+          "name": "Curicuriari",
+          "river": "Rio Negro",
+          "role": "alto curso",
+          "latest_timestamp": "2026-12-24T08:45",
+          "daily_records": 215,
+          "trend_7d_cm_per_day": -21.43,
+          "lead_lag": {
+            "status": "usable",
+            "best_lag_days": 14,
+            "correlation": 0.529,
+            "sample_n": 200
+          }
+        },
+        "14420000": {
+          "name": "Serrinha",
+          "river": "Rio Negro",
+          "role": "médio curso",
+          "latest_timestamp": "2026-12-24T08:30",
+          "daily_records": 215,
+          "trend_7d_cm_per_day": -9.43,
+          "lead_lag": {
+            "status": "usable",
+            "best_lag_days": 11,
+            "correlation": 0.575,
+            "sample_n": 201
+          }
+        },
+        "14480002": {
+          "name": "Barcelos",
+          "river": "Rio Negro",
+          "role": "médio curso",
+          "latest_timestamp": "2026-12-24T08:00",
+          "daily_records": 203,
+          "trend_7d_cm_per_day": 1.0,
+          "lead_lag": {
+            "status": "usable",
+            "best_lag_days": 9,
+            "correlation": 0.656,
+            "sample_n": 190
+          }
+        },
+        "14840000": {
+          "name": "Moura",
+          "river": "Rio Negro",
+          "role": "baixo curso",
+          "latest_timestamp": "2026-12-24T08:00",
+          "daily_records": 215,
+          "trend_7d_cm_per_day": 7.86,
+          "lead_lag": {
+            "status": "usable",
+            "best_lag_days": 3,
+            "correlation": 0.844,
+            "sample_n": 204
+          }
+        },
+        "14100000": {
+          "name": "Manacapuru",
+          "river": "Rio Solimões-Amazonas",
+          "role": "remanso",
+          "latest_timestamp": "2026-12-24T08:15",
+          "daily_records": 215,
+          "trend_7d_cm_per_day": 19.71,
+          "lead_lag": {
+            "status": "usable",
+            "best_lag_days": 2,
+            "correlation": 0.976,
+            "sample_n": 204
+          }
+        }
+      },
+      "projections": {
+        "7": {
+          "target_date": "2026-12-31",
+          "central": 19.36,
+          "soft": 19.36,
+          "stress": 18.84,
+          "interval80": {
+            "low": 18.84,
+            "high": 19.36,
+            "status": "experimental"
+          },
+          "training_n": 172,
+          "neighbors_n": 12,
+          "neighbor_dates": [
+            "2026-11-04",
+            "2026-11-03",
+            "2026-11-05",
+            "2026-11-02",
+            "2026-11-06",
+            "2026-12-17",
+            "2026-11-01",
+            "2026-06-25",
+            "2026-06-26",
+            "2026-06-24",
+            "2026-06-22",
+            "2026-11-24"
+          ],
+          "basin_weight": 0.35
+        },
+        "15": {
+          "target_date": "2027-01-08",
+          "central": 20.39,
+          "soft": 20.39,
+          "stress": 19.38,
+          "interval80": {
+            "low": 19.38,
+            "high": 20.39,
+            "status": "experimental"
+          },
+          "training_n": 164,
+          "neighbors_n": 12,
+          "neighbor_dates": [
+            "2026-11-04",
+            "2026-11-03",
+            "2026-11-05",
+            "2026-11-02",
+            "2026-11-06",
+            "2026-11-01",
+            "2026-06-25",
+            "2026-06-26",
+            "2026-06-24",
+            "2026-06-22",
+            "2026-11-07",
+            "2026-11-24"
+          ],
+          "basin_weight": 0.35
+        },
+        "30": {
+          "target_date": "2027-01-23",
+          "central": 22.84,
+          "soft": 22.84,
+          "stress": 20.56,
+          "interval80": {
+            "low": 20.56,
+            "high": 22.84,
+            "status": "experimental"
+          },
+          "training_n": 149,
+          "neighbors_n": 12,
+          "neighbor_dates": [
+            "2026-11-04",
+            "2026-11-03",
+            "2026-11-05",
+            "2026-11-02",
+            "2026-11-06",
+            "2026-11-01",
+            "2026-11-24",
+            "2026-11-07",
+            "2026-11-23",
+            "2026-06-26",
+            "2026-06-25",
+            "2026-06-24"
+          ],
+          "basin_weight": 0.35
+        }
+      }
     }
   ]
 }
