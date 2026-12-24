@@ -16297,6 +16297,90 @@
         "issue_time_note": "Emissão do modelo pelo MET Norway; agregações diárias calculadas pelo MPHI."
       },
       "snapshot_id": "3066e2a654421cbb74d11f23323189403a7fd1db30f581403367bc598ba3bb6f"
+    },
+    {
+      "timestamp": "2026-12-24T10:42:54+00:00",
+      "source": "MET Norway · Locationforecast",
+      "location": {
+        "name": "Manaus",
+        "state": "AM",
+        "country": "BR",
+        "timezone": "America/Manaus",
+        "latitude": -3.119,
+        "longitude": -60.0217
+      },
+      "current": {
+        "data_type": "model_forecast",
+        "collected_at": "2026-12-24T10:42:54+00:00",
+        "valid_at": "2026-12-24T10:00:00+00:00",
+        "observed_at": null,
+        "source_time": "2026-12-24T10:00:00+00:00",
+        "temperature_c": 26.0,
+        "feels_like_c": null,
+        "condition": "Chuva fraca",
+        "icon": "lightrain",
+        "humidity_pct": 95.9,
+        "wind_kmh": 3.6,
+        "wind_direction": "L",
+        "pressure_hpa": 1010.0,
+        "precipitation_accumulated_mm": null,
+        "precipitation_accumulation_period": null,
+        "accumulation_note": "Produto de previsão; não contém chuva observada."
+      },
+      "forecast": {
+        "data_type": "model_forecast",
+        "collected_at": "2026-12-24T10:42:54+00:00",
+        "issued_at": "2026-12-24T09:21:07+00:00",
+        "days": [
+          {
+            "date": "2026-12-24",
+            "min_c": 26.0,
+            "max_c": 30.3,
+            "precipitation_mm": 4.4,
+            "rain_probability_pct": null,
+            "condition": "Nublado",
+            "precipitation_note": "Total estimado desde a coleta"
+          },
+          {
+            "date": "2026-12-25",
+            "min_c": 26.2,
+            "max_c": 29.7,
+            "precipitation_mm": 8.1,
+            "rain_probability_pct": null,
+            "condition": "Chuva fraca",
+            "precipitation_note": "Total modelado; períodos de seis horas repartidos no limite do dia"
+          },
+          {
+            "date": "2026-12-26",
+            "min_c": 23.7,
+            "max_c": 27.8,
+            "precipitation_mm": 22.3,
+            "rain_probability_pct": null,
+            "condition": "Chuva forte",
+            "precipitation_note": "Total modelado; períodos de seis horas repartidos no limite do dia"
+          },
+          {
+            "date": "2026-12-27",
+            "min_c": 25.9,
+            "max_c": 28.9,
+            "precipitation_mm": 4.3,
+            "rain_probability_pct": null,
+            "condition": "Nublado",
+            "precipitation_note": "Total modelado; períodos de seis horas repartidos no limite do dia"
+          },
+          {
+            "date": "2026-12-28",
+            "min_c": 26.3,
+            "max_c": 29.4,
+            "precipitation_mm": 3.6,
+            "rain_probability_pct": null,
+            "condition": "Chuva fraca",
+            "precipitation_note": "Total modelado; períodos de seis horas repartidos no limite do dia"
+          }
+        ],
+        "issue_time_note": "Emissão do modelo pelo MET Norway; agregações diárias calculadas pelo MPHI."
+      },
+      "snapshot_id": "e6bd496e62d55b3a3553a7a7d9e395a6c0c4794e5b1583d8c7f67a912dc9366f"
     }
   ]
 }
