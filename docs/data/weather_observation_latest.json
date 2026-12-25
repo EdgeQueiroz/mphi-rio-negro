@@ -6,26 +6,26 @@
     "state": "AM",
     "country": "BR",
     "timezone": "America/Manaus",
-    "station_id": "SBEG",
-    "station_name": "Eduardo Gomes",
-    "latitude": -3.039,
-    "longitude": -60.05
+    "station_id": "SBMN",
+    "station_name": "Ponta Pelada",
+    "latitude": -3.146,
+    "longitude": -59.986
   },
   "current": {
     "data_type": "station_observation",
-    "observed_at": "2026-12-25T19:25:00+00:00",
-    "temperature_c": 31.0,
-    "dewpoint_c": 26.0,
+    "observed_at": "2026-12-25T22:00:00+00:00",
+    "temperature_c": 28.0,
+    "dewpoint_c": 25.0,
     "feels_like_c": null,
-    "humidity_pct": 75,
+    "humidity_pct": 84,
     "humidity_method": "Magnus, a partir do ponto de orvalho",
-    "condition": "Trovoadas",
-    "wind_kmh": 20.4,
+    "condition": "Parcialmente nublado",
+    "wind_kmh": 1.9,
     "wind_direction": "L",
-    "pressure_hpa": 1008.0,
+    "pressure_hpa": 1007.0,
     "precipitation_accumulated_mm": null,
-    "raw_metar": "SPECI SBEG 251925Z 09011KT 3000 TSRA SCT020 FEW025CB BKN080 31/26 Q1008",
-    "collected_at": "2026-12-25T19:53:41+00:00"
+    "raw_metar": "METAR SBMN 252200Z 09001KT 9999 FEW020 SCT100 28/25 Q1007",
+    "collected_at": "2026-12-25T22:11:04+00:00"
   },
-  "updated_at": "2026-12-25T19:53:41+00:00"
+  "updated_at": "2026-12-25T22:11:04+00:00"
 }
