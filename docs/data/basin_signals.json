@@ -1,6 +1,6 @@
 {
   "schema": "mphi-basin-signals-v1",
-  "updated_at": "2026-12-24T07:57:44-04:00",
+  "updated_at": "2026-12-25T12:18:46-04:00",
   "source": "ANA/SGB - Serviço de dados hidrometeorológicos telemétricos",
   "source_url": "https://www.ana.gov.br/hidrowebservice/EstacoesTelemetricas/HidroinfoanaSerieTelemetricaAdotada/v1",
   "collection": {
@@ -23,7 +23,7 @@
       "river": "Rio Negro",
       "role": "alto curso",
       "code": "14330000",
-      "latest_timestamp": "2026-12-24T08:45",
+      "latest_timestamp": "2026-12-24T23:45",
       "daily": [
         {
           "date": "2026-05-24",
@@ -1097,8 +1097,8 @@
         },
         {
           "date": "2026-12-24",
-          "level_m": 7.81,
-          "samples": 36
+          "level_m": 7.76,
+          "samples": 96
         }
       ]
     },
@@ -1107,7 +1107,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14420000",
-      "latest_timestamp": "2026-12-24T08:30",
+      "latest_timestamp": "2026-12-24T23:45",
       "daily": [
         {
           "date": "2026-05-24",
@@ -2181,8 +2181,8 @@
         },
         {
           "date": "2026-12-24",
-          "level_m": 5.67,
-          "samples": 35
+          "level_m": 5.62,
+          "samples": 96
         }
       ]
     },
@@ -2191,7 +2191,7 @@
       "river": "Rio Negro",
       "role": "médio curso",
       "code": "14480002",
-      "latest_timestamp": "2026-12-24T08:00",
+      "latest_timestamp": "2026-12-24T23:45",
       "daily": [
         {
           "date": "2026-05-24",
@@ -3205,8 +3205,8 @@
         },
         {
           "date": "2026-12-24",
-          "level_m": 3.45,
-          "samples": 33
+          "level_m": 3.44,
+          "samples": 96
         }
       ]
     },
@@ -3215,7 +3215,7 @@
       "river": "Rio Negro",
       "role": "baixo curso",
       "code": "14840000",
-      "latest_timestamp": "2026-12-24T08:00",
+      "latest_timestamp": "2026-12-24T23:45",
       "daily": [
         {
           "date": "2026-05-24",
@@ -4289,8 +4289,8 @@
         },
         {
           "date": "2026-12-24",
-          "level_m": 4.35,
-          "samples": 33
+          "level_m": 4.37,
+          "samples": 96
         }
       ]
     },
@@ -4299,7 +4299,7 @@
       "river": "Rio Solimões-Amazonas",
       "role": "remanso",
       "code": "14100000",
-      "latest_timestamp": "2026-12-24T08:15",
+      "latest_timestamp": "2026-12-24T23:45",
       "daily": [
         {
           "date": "2026-05-24",
@@ -5373,8 +5373,8 @@
         },
         {
           "date": "2026-12-24",
-          "level_m": 9.69,
-          "samples": 34
+          "level_m": 9.74,
+          "samples": 96
         }
       ]
     }
