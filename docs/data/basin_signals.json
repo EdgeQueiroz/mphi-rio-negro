@@ -1,18 +1,19 @@
 {
   "schema": "mphi-basin-signals-v1",
-  "updated_at": "2026-12-25T13:27:29-04:00",
+  "updated_at": "2026-12-25T14:26:34-04:00",
   "source": "ANA/SGB - Serviço de dados hidrometeorológicos telemétricos",
-  "source_url": "https://www.ana.gov.br/hidrowebservice/EstacoesTelemetricas/HidroinfoanaSerieTelemetricaAdotada/v1",
+  "source_url": "https://telemetriaws1.ana.gov.br/serviceana.asmx/DadosHidrometeorologicos",
   "collection": {
-    "primary": "ana_api",
+    "primary": "legado",
     "sources": {
-      "14330000": "ana_api",
-      "14420000": "ana_api",
-      "14480002": "ana_api",
-      "14840000": "ana_api",
-      "14100000": "ana_api"
+      "14330000": "legado",
+      "14420000": "legado",
+      "14480002": "legado",
+      "14840000": "legado",
+      "14100000": "legado"
     },
-    "fallback_stations": {}
+    "fallback_stations": {},
+    "ana_api_auth_error": "HTTP Error 503: Service Unavailable"
   },
   "issue_date": "2026-12-24",
   "usable_station_count": 5,
