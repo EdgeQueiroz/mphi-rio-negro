@@ -17020,6 +17020,37 @@
         "collected_at": "2026-12-26T00:06:34+00:00"
       },
       "snapshot_id": "09470cd59b73b64782e376e815f810c86e8c3d786c6d906da3ddbb47bbd2d27c"
+    },
+    {
+      "timestamp": "2026-12-26T02:38:03+00:00",
+      "source": "NOAA Aviation Weather Center · METAR",
+      "location": {
+        "name": "Manaus",
+        "state": "AM",
+        "country": "BR",
+        "timezone": "America/Manaus",
+        "station_id": "SBMN",
+        "station_name": "Ponta Pelada",
+        "latitude": -3.146,
+        "longitude": -59.986
+      },
+      "current": {
+        "data_type": "station_observation",
+        "observed_at": "2026-12-26T02:00:00+00:00",
+        "temperature_c": 28.0,
+        "dewpoint_c": 26.0,
+        "feels_like_c": null,
+        "humidity_pct": 89,
+        "humidity_method": "Magnus, a partir do ponto de orvalho",
+        "condition": "Parcialmente nublado",
+        "wind_kmh": 3.7,
+        "wind_direction": "SO",
+        "pressure_hpa": 1010.0,
+        "precipitation_accumulated_mm": null,
+        "raw_metar": "METAR SBMN 260200Z 22002KT 9999 FEW012 SCT100 28/26 Q1010",
+        "collected_at": "2026-12-26T02:38:03+00:00"
+      },
+      "snapshot_id": "bbd4eda045142560c6ebfc2f9d87077d539057f2e724df21a4156344b375d2b8"
     }
   ]
 }
