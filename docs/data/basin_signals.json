@@ -1,6 +1,6 @@
 {
   "schema": "mphi-basin-signals-v1",
-  "updated_at": "2026-12-27T13:27:35-04:00",
+  "updated_at": "2026-12-27T14:27:39-04:00",
   "source": "ANA/SGB - Serviço de dados hidrometeorológicos telemétricos",
   "source_url": "https://www.ana.gov.br/hidrowebservice/EstacoesTelemetricas/HidroinfoanaSerieTelemetricaAdotada/v1",
   "collection": {
