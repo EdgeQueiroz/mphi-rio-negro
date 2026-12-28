@@ -303,6 +303,8 @@ test('leitura de fatores: misto, sem dado some sem buraco e contexto com trava',
   const misto = vm.runInNewContext("backwaterSentence({classe:'misto',nivel_m:8.0,posicao_epoca:'baixa',normal_mediana_m:10.64,change_7d_cm:109},{normal:{base_period:[1994,2023]}})", context);
   assert.match(misto, /abaixo do normal para a época/);
   assert.match(misto, /freio está soltando/);
+  assert.match(misto, /subiu 1,09 m em 7 dias/, 'Régua híbrida: acumulado >=1 m em metros nos fatores');
+
   assert.doesNotMatch(misto, /dificultando a subida/);
   const cheia = vm.runInNewContext("backwaterSentence({classe:'misto',nivel_m:19.5,posicao_epoca:'alta',normal_mediana_m:17.2,change_7d_cm:-60},{normal:{base_period:[1994,2023]}})", context);
   assert.match(cheia, /acima do normal para a época/);
@@ -384,4 +386,24 @@ test('etapa 6: cache automatico, sem marcador manual de versao', () => {
   assert.match(sw, /caches\.match\(cacheKey\(request\.url\)\)/);
   // Registro do SW sem cache HTTP: atualizacao do proprio SW nao espera.
   assert.match(js, /updateViaCache:"none"/);
+});
+
+
+test('régua híbrida: acumulado/distância >=1 m em metros, abaixo em cm', () => {
+  const elements = {};
+  const el = id => elements[id] ||= {textContent:'',innerHTML:'',dataset:{},hidden:false,className:'',value:'',addEventListener(){},setAttribute(){},after(){},getContext(){return {};},getBoundingClientRect(){return {width:0,height:0};}};
+  const context = {Date,Intl,Number,Array,Object,Math,Map,Set,document:{hidden:false,getElementById:el,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},createElement:()=>el('x')},window:{devicePixelRatio:1,addEventListener(){}},fetch:async()=>({ok:false,status:404,json:async()=>null}),setInterval(){},setTimeout(){},clearTimeout(){},AbortSignal,console};
+  vm.runInNewContext(js, context, {filename:'docs/app.js'});
+  assert.equal(vm.runInNewContext("fmtDistanceCm(303)", context), '3,03 m');
+  assert.equal(vm.runInNewContext("fmtDistanceCm(-303,true)", context), '-3,03 m');
+  assert.equal(vm.runInNewContext("fmtDistanceCm(55)", context), '55 cm');
+  assert.equal(vm.runInNewContext("fmtDistanceCm(-55,true)", context), '-55 cm');
+  assert.equal(vm.runInNewContext("fmtDistanceCm(100)", context), '1,00 m');
+  assert.equal(vm.runInNewContext("fmtDistanceCm(99)", context), '99 cm');
+  const accUp = vm.runInNewContext("accumulatedLabel({date:'2026-12-28',level:18.89,avg7:14},{series:[{date:'2026-12-07',level:15.86},{date:'2026-12-28',level:18.89}]})", context);
+  assert.equal(accUp, 'subiu 3,03 m desde 15,86 m em 07/12/2026');
+  const accDown = vm.runInNewContext("accumulatedLabel({date:'2026-12-28',level:15.86,avg7:-14},{series:[{date:'2026-12-07',level:18.89},{date:'2026-12-28',level:15.86}]})", context);
+  assert.equal(accDown, 'caiu 3,03 m desde 18,89 m em 07/12/2026');
+  const accSmall = vm.runInNewContext("accumulatedLabel({date:'2026-12-28',level:16.41,avg7:13},{series:[{date:'2026-12-08',level:15.86},{date:'2026-12-28',level:16.41}]})", context);
+  assert.equal(accSmall, 'subiu 55 cm desde 15,86 m em 08/12/2026');
 });

@@ -4,6 +4,8 @@ const fmtDate=s=>s?new Date(s+'T12:00:00Z').toLocaleDateString('pt-BR',{timeZone
 const fmtTime=s=>s?new Date(s).toLocaleString('pt-BR',{timeZone:'America/Manaus',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' (Manaus)':'não disponível';
 const localDate=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Manaus',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const signed=(n,d=0)=>n==null?'—':(n>0?'+':'')+fmt(n,d);
+// Régua híbrida (28/12/2026): altura/distância/acumulado >=1 m em metros; variação do dia e ritmo em cm/cm/dia.
+const fmtDistanceCm=(cm,withSign=false)=>{if(cm==null||!Number.isFinite(Number(cm)))return '—';const v=Number(cm),abs=Math.abs(v);if(abs>=100)return (withSign?signed(v/100,2):fmt(abs/100))+' m';return (withSign?signed(v,Number.isInteger(v)?0:2):fmt(abs,Number.isInteger(abs)?0:2))+' cm';};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let model=null,droughtContext=null,activeSignal=null,validationData=null,validationState='idle',validationPromise=null,collectionStatus=null,factorsData=null,chartRange='30',loading=false;
 const $=id=>document.getElementById(id);
@@ -88,7 +90,7 @@ function render(){
   const validChange=change&&change.to_date===c.date&&change.elapsed_days>1;
   const discrepancy=dayGap===1&&Number.isFinite(c.delta_cm)&&Math.abs(calculated-c.delta_cm)>.5;
   interval.hidden=!validChange&&!discrepancy;
-  interval.textContent=validChange?`Desde a medição que estava no painel: ${signed(change.change_cm)} cm em ${change.elapsed_days} dias (${fmtDate(change.from_date)} → ${fmtDate(change.to_date)}). Média do intervalo: ${signed(change.average_cm_per_day,2)} cm/dia; não representa uma medição de cada dia.`:'';
+  interval.textContent=validChange?`Desde a medição que estava no painel: ${fmtDistanceCm(change.change_cm,true)} em ${change.elapsed_days} dias (${fmtDate(change.from_date)} → ${fmtDate(change.to_date)}). Média do intervalo: ${signed(change.average_cm_per_day,2)} cm/dia; não representa uma medição de cada dia.`:'';
   if(discrepancy)interval.textContent+=' Diferença detectada: o Porto informa '+signed(c.delta_cm)+' cm; a diferença entre as cotas é '+signed(calculated,2)+' cm. O indicador acima usa as cotas.';
   $('peak').textContent=fmt(c.peak)+' m';$('peakDate').textContent=fmtDate(c.peak_date);
   $('drawdown').textContent=fmt(c.drawdown)+' m';$('persistDays').textContent=c.persistence_days;
@@ -129,7 +131,7 @@ function render(){
     const date=new Date(c.date+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+Number(days));
     const deltaCm=Math.round((p.central-c.level)*100);
     const movement=deltaCm>0?'Subida estimada':deltaCm<0?'Descida estimada':'Estabilidade estimada';
-    const direction=deltaCm===0?'sem variação na cota central':`${signed(deltaCm)} cm em relação à medição base`;
+    const direction=deltaCm===0?'sem variação na cota central':`${fmtDistanceCm(deltaCm,true)} em relação à medição base`;
     const lower=Math.min(p.soft,p.stress,p.central),upper=Math.max(p.soft,p.stress,p.central);
     const envelope=Number.isFinite(lower)&&Number.isFinite(upper)?`${fmt(lower)} a ${fmt(upper)} m`:'ainda não disponível';
     return `<article class="proj forecast-card"><div class="proj-head"><b>Em ${esc(days)} dias</b><small>${fmtDate(date.toISOString().slice(0,10))}</small></div><div class="central">${fmt(p.central)}<small>m</small></div><span class="proj-label">Cota central prevista · Rio Negro</span><p class="forecast-shift"><strong>${movement}</strong><span>${direction}</span></p><details class="forecast-envelope"><summary>Ver faixa de cenários</summary><p>${envelope}</p><small>Estimativas condicionais, não limites de confiança estatística.</small></details><p class="confidence">Confiança indicativa: ${esc(String(p.confidence||'em avaliação').toLowerCase())} — leia junto da confiabilidade medida abaixo.</p></article>`;
@@ -156,12 +158,11 @@ function accumulatedLabel(c,source=model){
   const a=accumulatedMovement(c,source);
   if(!a)return '—';
   const verb=a.deltaCm>0?'subiu':a.deltaCm<0?'caiu':'estável';
-  const amount=a.deltaCm===0?'sem variação acumulada':verb+' '+Math.abs(a.deltaCm)+' cm';
+  const amount=a.deltaCm===0?'sem variação acumulada':verb+' '+fmtDistanceCm(a.deltaCm);
   return amount+' desde '+fmt(a.extreme.level)+' m em '+fmtDate(a.turn.date);
 }
 function contextDistance(cm,reference){
-  const abs=Math.abs(cm);
-  const amount=abs>=100?fmt(abs/100)+' m':abs+' cm';
+  const amount=fmtDistanceCm(cm);
   const prep=/^(mediana|referência|normal)/.test(reference)?'do':/^recorde/.test(reference)?'do':'de';
   return cm>0?amount+' acima '+prep+' '+reference:cm<0?amount+' abaixo '+prep+' '+reference:'no mesmo nível '+prep+' '+reference;
 }
@@ -571,9 +572,9 @@ function backwaterSentence(f,station){
   text+='.';
   const change=f.change_7d_cm;
   if(change!=null){
-    if(change>=14)text+=f.posicao_epoca==='baixa'?' Mas ele já subiu '+change+' cm em 7 dias: o freio está soltando.':' E segue subindo: '+signed(change)+' cm em 7 dias.';
-    else if(change<=-14)text+=f.posicao_epoca==='alta'?' Mas ele já desceu '+Math.abs(change)+' cm em 7 dias: o empurrão do remanso está acabando.':' E segue descendo: '+signed(change)+' cm em 7 dias.';
-    else text+=' Na última semana, ficou praticamente estável ('+signed(change)+' cm).';
+    if(change>=14)text+=f.posicao_epoca==='baixa'?' Mas ele já subiu '+fmtDistanceCm(change)+' em 7 dias: o freio está soltando.':' E segue subindo: '+fmtDistanceCm(change,true)+' em 7 dias.';
+    else if(change<=-14)text+=f.posicao_epoca==='alta'?' Mas ele já desceu '+fmtDistanceCm(change)+' em 7 dias: o empurrão do remanso está acabando.':' E segue descendo: '+fmtDistanceCm(change,true)+' em 7 dias.';
+    else text+=' Na última semana, ficou praticamente estável ('+fmtDistanceCm(change,true)+').';
   }
   return text;
 }
@@ -590,7 +591,7 @@ function renderFactors(){
   const up=f.agua_de_cima,rem=f.remanso_solimoes,loc=f.ritmo_local;
   const lines=[
     ['Água vindo de cima',FACTOR_CLASS_LABEL[up.classe]||up.classe,up.classe==='sem_dado'?'':up.estacoes_subindo+' estações subindo · mediana '+signed(up.tend7_mediana_cm_dia,1)+' cm/dia'+(up.posicao_epoca?' · posição: '+up.posicao_epoca:'')],
-    ['Remanso do Solimões (Manacapuru)',FACTOR_CLASS_LABEL[rem.classe]||rem.classe,rem.classe==='sem_dado'?(rem.data?'última leitura em '+fmtDate(rem.data):'') :fmt(rem.nivel_m)+' m · '+(rem.posicao_epoca?rem.posicao_epoca+' para a época (mediana '+fmt(rem.normal_mediana_m)+' m)':'sem normal da época')+' · '+signed(rem.change_7d_cm)+' cm em 7 dias'],
+    ['Remanso do Solimões (Manacapuru)',FACTOR_CLASS_LABEL[rem.classe]||rem.classe,rem.classe==='sem_dado'?(rem.data?'última leitura em '+fmtDate(rem.data):'') :fmt(rem.nivel_m)+' m · '+(rem.posicao_epoca?rem.posicao_epoca+' para a época (mediana '+fmt(rem.normal_mediana_m)+' m)':'sem normal da época')+' · '+fmtDistanceCm(rem.change_7d_cm,true)+' em 7 dias'],
     ['Ritmo local em Manaus (resultado, não causa)',FACTOR_CLASS_LABEL[loc.classe]||loc.classe,loc.tend7_cm_dia==null?'':signed(loc.tend7_cm_dia,1)+' cm/dia na última semana']
   ];
   $('factorsList').innerHTML=lines.map(([name,classe,detail])=>'<li><b>'+esc(name)+'</b> — '+esc(classe)+(detail?' · '+esc(detail):'')+'</li>').join('');
