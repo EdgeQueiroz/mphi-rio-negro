@@ -3,8 +3,8 @@
  "generated_at": "2026-12-27T16:26:33-04:00",
  "source": "ANA/SGB - telemetria (basin_signals) + normal sazonal ANA consistida",
  "source_updated_at": "2026-12-27T16:26:33-04:00",
- "reference_date": "2026-12-24",
- "state": "ok",
+ "reference_date": "2026-12-28",
+ "state": "stale",
  "stations": [
   {
    "code": "14100000",
@@ -32,9 +32,9 @@
    },
    "position": "baixa",
    "anomaly_cm": -154,
-   "age_days": 0,
-   "usable": true,
-   "classe": "misto"
+   "age_days": 4,
+   "usable": false,
+   "classe": "sem_dado"
   },
   {
    "code": "14840000",
@@ -62,9 +62,9 @@
    },
    "position": "baixa",
    "anomaly_cm": -159,
-   "age_days": 0,
-   "usable": true,
-   "classe": "misto"
+   "age_days": 4,
+   "usable": false,
+   "classe": "sem_dado"
   },
   {
    "code": "14480002",
@@ -92,9 +92,9 @@
    },
    "position": "normal",
    "anomaly_cm": -22,
-   "age_days": 0,
-   "usable": true,
-   "classe": "neutro"
+   "age_days": 4,
+   "usable": false,
+   "classe": "sem_dado"
   },
   {
    "code": "14420000",
@@ -122,9 +122,9 @@
    },
    "position": "normal",
    "anomaly_cm": -65,
-   "age_days": 0,
-   "usable": true,
-   "classe": "dificultando_subida"
+   "age_days": 4,
+   "usable": false,
+   "classe": "sem_dado"
   },
   {
    "code": "14330000",
@@ -152,37 +152,26 @@
    },
    "position": "baixa",
    "anomaly_cm": -115,
-   "age_days": 0,
-   "usable": true,
-   "classe": "dificultando_subida"
+   "age_days": 4,
+   "usable": false,
+   "classe": "sem_dado"
   }
  ],
  "missing_stations": [],
  "fatores": {
-  "leitura": "mista",
+  "leitura": "incompleta_sem_dado",
   "agua_de_cima": {
-   "classe": "dificultando_subida",
-   "estacoes_usaveis": 4,
-   "estacoes_subindo": "1/4",
-   "estacoes_descendo": "2/4",
-   "tend7_mediana_cm_dia": -4.6,
-   "posicao_epoca": "normal na maioria (2 baixa, 0 alta de 4)",
-   "data_mais_antiga": "2026-12-24"
+   "classe": "sem_dado",
+   "estacoes_usaveis": 0
   },
   "remanso_solimoes": {
-   "classe": "misto",
-   "data": "2026-12-24",
-   "nivel_m": 9.74,
-   "tend7_cm_dia": 20.4,
-   "change_7d_cm": 143,
-   "posicao_epoca": "baixa",
-   "normal_mediana_m": 11.28,
-   "anomalia_cm": -154
+   "classe": "sem_dado",
+   "data": "2026-12-24"
   },
   "ritmo_local": {
-   "classe": "subindo_e_acelerando",
-   "tend7_cm_dia": 22.1,
-   "data": "2026-12-24"
+   "classe": "subindo",
+   "tend7_cm_dia": 15.9,
+   "data": "2026-12-28"
   }
  }
 }
