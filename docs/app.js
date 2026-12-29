@@ -57,7 +57,9 @@ function displayPhase(c,sea){
   return c.phase||'—';
 }
 function activeIndex(c,sea,pk,observed){
-  const droughtComps=[['Posição sazonal',sea.q1&&c.level<sea.q1?2:sea.median&&c.level<sea.median?1:0],['Ritmo recente · 7 dias',c.avg7<=-12?2:c.avg7<=-8?1:0],['Aceleração · 7 × 15',c.accel_7_15<=-2?2:c.accel_7_15<=-.5?1:0],['Pico antecedente',c.peak<pk.q1?2:c.peak<pk.median?1:0],['Queda desde o pico',c.drawdown>=4?2:c.drawdown>=3?1:0],['Persistência',c.persistence_points??(c.persistence_days>=7?2:0)]];
+  const recent0=observed.slice(-8);let risingDays0=0;for(let i=recent0.length-1;i>0;i--){if(recent0[i].level>recent0[i-1].level)risingDays0++;else break;}
+  const recovering=(c.avg7??0)>=5&&risingDays0>=4;
+  const droughtComps=[['Posição sazonal',sea.q1&&c.level<sea.q1?2:sea.median&&c.level<sea.median?1:0],['Ritmo recente · 7 dias',c.avg7<=-12?2:c.avg7<=-8?1:0],['Aceleração · 7 × 15',recovering?0:c.accel_7_15<=-2?2:c.accel_7_15<=-.5?1:0],['Pico antecedente',c.peak<pk.q1?2:c.peak<pk.median?1:0],['Queda desde o pico',recovering?0:c.drawdown>=4?2:c.drawdown>=3?1:0],['Persistência',recovering?0:c.persistence_points??(c.persistence_days>=7?2:0)]];
   const recent=observed.slice(-8);
   let risingDays=0;
   for(let i=recent.length-1;i>0;i--){if(recent[i].level>recent[i-1].level)risingDays++;else break;}
@@ -71,8 +73,11 @@ function activeIndex(c,sea,pk,observed){
     ['Persistência da subida',risingDays>=7?2:risingDays>=4?1:0]
   ];
   const floodScore=floodComps.reduce((sum,x)=>sum+x[1],0);
-  const useFlood=(sea.median&&c.level>=sea.median&&floodScore>c.score)||c.level>=26;
-  const score=useFlood?floodScore:c.score;
+  // Recuperação sustentada: legado da vazante (queda desde o pico, persistência
+  // e desaceleração da subida) não pontua como risco de seca de hoje.
+  const droughtScore=droughtComps.reduce((sum,x)=>sum+x[1],0);
+  const useFlood=c.level>=26||(recovering&&floodScore>=droughtScore)||(sea.median&&c.level>=sea.median&&floodScore>droughtScore);
+  const score=useFlood?floodScore:droughtScore;
   return {type:useFlood?'cheia':'seca',score,status:score<=2?'NORMAL':score<=6?'ATENÇÃO':'ALTO',comps:useFlood?floodComps:droughtComps};
 }
 function render(){
