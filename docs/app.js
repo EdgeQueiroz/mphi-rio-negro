@@ -357,7 +357,10 @@ function renderDailyReadings(observed, current){
   const lastDay=Date.parse(current.date);
   const dateAt=offset=>new Date(lastDay-offset*86400000).toISOString().slice(0,10);
   const rows=[];
-  for(let offset=0;offset<7;offset++){
+  const totalDays=chartRange==='all'?Math.max(1,Math.round((lastDay-Date.parse(observed[0]?.date||current.date))/86400000)+1):Number(chartRange);
+  const caption=$('dailyReadingsCaption');
+  if(caption)caption.textContent=chartRange==='all'?'Medições da série completa':'Medições dos últimos '+totalDays+' dias';
+  for(let offset=0;offset<totalDays;offset++){
     const date=dateAt(offset);
     const level=levels.get(date);
     const previous=levels.get(dateAt(offset+1));
@@ -794,7 +797,7 @@ if(sectionLinks.length){
 
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(model){drawChart();drawProjectionChart();}},120);});
-document.querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>{chartRange=button.dataset.range;document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));if(model)drawChart();}));
+document.querySelectorAll('[data-range]').forEach(button=>button.addEventListener('click',()=>{chartRange=button.dataset.range;document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));if(model){drawChart();renderDailyReadings(model.series.filter(x=>Number.isFinite(x.level)),model.current);}}));
 $('retryBtn').addEventListener('click',load);
 initDepthSections();
 initRiverChat();
