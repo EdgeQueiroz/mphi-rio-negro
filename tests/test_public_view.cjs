@@ -85,7 +85,8 @@ test('dynamic rendering produces one forecast in three horizons without extra fe
   assert.ok(cards.includes('Ver faixa de cenários'));
   assert.ok(!cards.includes('Projeção experimental'));
   const rows=el('dailyReadings');
-  assert.equal((rows.innerHTML.match(/<tr>/g)||[]).length,7);
+  assert.equal((rows.innerHTML.match(/<tr>/g)||[]).length,30);
+  assert.equal(el('dailyReadingsCaption').textContent,'Medições dos últimos 30 dias');
   vm.runInNewContext("renderDailyReadings([{date:'2026-11-28',level:16},{date:'2026-11-30',level:16.04}],{date:'2026-12-01',level:16.04})",context);
   assert.match(el('historyComparison').textContent,/01\/12\/2026 · 0 cm/);
   assert.match(rows.innerHTML,/30\/11\/2026<\/th><td>16,04 m<\/td><td>—/);
