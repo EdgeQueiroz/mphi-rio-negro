@@ -1,11 +1,11 @@
 {
   "schema": "mphi-weather-v1",
   "source": "MET Norway · Locationforecast",
-  "checked_at": "2027-01-01T11:29:27+00:00",
+  "checked_at": "2027-01-01T21:44:43+00:00",
   "state": "ok",
   "errors": {},
   "stale_after_hours": 12,
   "expected_interval_hours": 6,
-  "provider_last_modified": "Fri, 01 Jan 2027 11:29:27 GMT",
-  "provider_expires_at": "2027-01-01T12:00:27+00:00"
+  "provider_last_modified": "Fri, 01 Jan 2027 21:41:13 GMT",
+  "provider_expires_at": "2027-01-01T22:12:03+00:00"
 }
