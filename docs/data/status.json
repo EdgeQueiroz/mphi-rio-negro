@@ -3,7 +3,7 @@
   "timezone": "America/Manaus",
   "scheduled_time": "08:00",
   "retry_interval_minutes": 15,
-  "checked_at": "2027-01-02T12:16:51-04:00",
+  "checked_at": "2027-01-02T12:25:50-04:00",
   "state": "waiting",
   "observation_date": "2026-12-31",
   "data_updated_at": "2026-12-31T07:50:55-04:00",
